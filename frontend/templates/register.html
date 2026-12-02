@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | Operator Registration</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=9">
+    <link rel="stylesheet" href="/static/css/style.css?v=13">
 </head>
 
 <body class="auth-page">
 
-    <div class="auth-card">
+    <main class="auth-card auth-card--register" aria-label="Operator registration form">
         <div class="auth-brand">
             <div class="brand-icon" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -30,14 +30,16 @@
         <div id="registerBanner" class="status-banner"></div>
 
         <form id="registerForm" class="auth-form">
-            <div class="auth-field">
-                <label for="regName">FULL NAME</label>
-                <input id="regName" name="name" type="text" autocomplete="name" placeholder="Jane Doe" minlength="2" maxlength="80" required>
-            </div>
+            <div class="auth-field-row">
+                <div class="auth-field">
+                    <label for="regName">FULL NAME</label>
+                    <input id="regName" name="name" type="text" autocomplete="name" placeholder="Jane Doe" minlength="2" maxlength="80" required>
+                </div>
 
-            <div class="auth-field">
-                <label for="regBadge">OPERATOR BADGE ID (OPTIONAL)</label>
-                <input id="regBadge" name="badgeId" type="text" placeholder="OP-104" maxlength="40">
+                <div class="auth-field">
+                    <label for="regBadge">BADGE ID (OPTIONAL)</label>
+                    <input id="regBadge" name="badgeId" type="text" placeholder="OP-104" maxlength="40">
+                </div>
             </div>
 
             <div class="auth-field">
@@ -72,7 +74,7 @@
             <span>Already registered? <a href="/login">Sign in</a></span>
             <a href="/">← Back to Home</a>
         </div>
-    </div>
+    </main>
 
     <script>
         (function () {
