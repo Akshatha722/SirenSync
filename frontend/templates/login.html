@@ -24,7 +24,7 @@
 
         <div id="authBanner" class="status-banner"></div>
 
-        <form id="loginForm" class="auth-form">
+        <form id="loginForm" class="auth-form" novalidate>
             <div class="auth-field">
                 <label for="loginEmail">OPERATOR EMAIL</label>
                 <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="operator@sirensync.org" required>
@@ -54,15 +54,38 @@
                 banner.textContent = "Registration successful. Please sign in with your operator credentials.";
             }
 
+            function showError(message) {
+                banner.className = "status-banner error";
+                banner.textContent = message;
+            }
+
             document.getElementById("loginForm").addEventListener("submit", async function (e) {
                 e.preventDefault();
                 const submitBtn = document.getElementById("loginSubmit");
-                submitBtn.disabled = true;
                 banner.className = "status-banner";
                 banner.textContent = "";
 
                 const email = document.getElementById("loginEmail").value.trim();
                 const password = document.getElementById("loginPassword").value;
+
+                if (!email && !password) {
+                    showError("Please enter your operator email and password.");
+                    return;
+                }
+                if (!email) {
+                    showError("Please enter your operator email.");
+                    return;
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    showError("Please enter a valid operator email.");
+                    return;
+                }
+                if (!password) {
+                    showError("Please enter your password.");
+                    return;
+                }
+
+                submitBtn.disabled = true;
 
                 try {
                     const res = await fetch("/api/auth/login", {
@@ -71,19 +94,27 @@
                         headers: { "Content-Type": "application/json" },
                         body: JSON.stringify({ email: email, password: password })
                     });
-                    const data = await res.json();
+                    const data = await res.json().catch(() => ({}));
 
                     if (!res.ok) {
-                        banner.className = "status-banner error";
-                        banner.textContent = data.error || "Sign in failed. Check your credentials.";
+                        showError(data.error || "Invalid email or password");
                         submitBtn.disabled = false;
                         return;
                     }
 
-                    window.location.href = data.redirect || "/dashboard";
+                    const verifyRes = await fetch("/api/auth/me", {
+                        credentials: "same-origin",
+                        cache: "no-store"
+                    });
+                    if (!verifyRes.ok) {
+                        showError("Session could not be persisted in this browser context. Ensure cookies are enabled and try again.");
+                        submitBtn.disabled = false;
+                        return;
+                    }
+
+                    window.location.assign(data.redirect || "/dashboard");
                 } catch (err) {
-                    banner.className = "status-banner error";
-                    banner.textContent = "Unable to connect to authentication service.";
+                    showError("Unable to connect to authentication service.");
                     submitBtn.disabled = false;
                 }
             });

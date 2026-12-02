@@ -163,12 +163,54 @@ function parseCookies(cookieHeader: string | undefined): Record<string, string> 
   return cookies;
 }
 
-function isHttpsRequest(req: Request): boolean {
-  const forwardedProto = req.headers["x-forwarded-proto"];
-  if (typeof forwardedProto === "string") {
-    return forwardedProto.split(",")[0].trim() === "https";
+function getFirstHeaderValue(
+  header: string | string[] | undefined
+): string | null {
+  if (typeof header === "string") {
+    return header.split(",")[0].trim();
   }
-  return req.secure;
+  if (Array.isArray(header) && header.length > 0) {
+    return header[0].split(",")[0].trim();
+  }
+  return null;
+}
+
+function isHttpsRequest(req: Request): boolean {
+  if (req.secure) return true;
+
+  const forwardedProto = getFirstHeaderValue(req.headers["x-forwarded-proto"]);
+  if (forwardedProto && forwardedProto.toLowerCase() === "https") {
+    return true;
+  }
+
+  const forwardedSsl = getFirstHeaderValue(req.headers["x-forwarded-ssl"]);
+  if (forwardedSsl && forwardedSsl.toLowerCase() === "on") {
+    return true;
+  }
+
+  const forwarded = getFirstHeaderValue(req.headers["forwarded"]);
+  if (forwarded && /proto=https/i.test(forwarded)) {
+    return true;
+  }
+
+  const origin = getFirstHeaderValue(req.headers.origin);
+  if (origin && origin.toLowerCase().startsWith("https://")) {
+    return true;
+  }
+
+  const referer = getFirstHeaderValue(req.headers.referer);
+  if (referer && referer.toLowerCase().startsWith("https://")) {
+    return true;
+  }
+
+  const host =
+    getFirstHeaderValue(req.headers["x-forwarded-host"]) ||
+    getFirstHeaderValue(req.headers.host);
+  if (host && host.toLowerCase().endsWith(".run.app")) {
+    return true;
+  }
+
+  return false;
 }
 
 function setSessionCookie(req: Request, res: Response, token: string): void {
@@ -221,14 +263,15 @@ function getAuthenticatedSession(req: Request): SessionRecord | null {
 }
 
 function verifySameOriginForMutation(req: Request, res: Response): boolean {
-  const originHeader = req.headers.origin;
-  const hostHeader = req.headers["x-forwarded-host"] || req.headers.host;
+  const originHeader = getFirstHeaderValue(req.headers.origin);
+  const hostHeader =
+    getFirstHeaderValue(req.headers["x-forwarded-host"]) ||
+    getFirstHeaderValue(req.headers.host);
 
-  if (originHeader && typeof hostHeader === "string") {
+  if (originHeader && hostHeader) {
     try {
       const originHost = new URL(originHeader).host;
-      const expectedHost = hostHeader.split(",")[0].trim();
-      if (originHost !== expectedHost) {
+      if (originHost !== hostHeader) {
         res.status(403).json({ error: "Cross-origin request rejected" });
         return false;
       }
@@ -434,7 +477,12 @@ app.post("/api/auth/login", (req: Request, res: Response) => {
 
   const { email, password } = req.body ?? {};
 
-  if (typeof email !== "string" || typeof password !== "string") {
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    !email.trim() ||
+    !password
+  ) {
     res.status(400).json({ error: "Email and password are required." });
     return;
   }
@@ -446,7 +494,7 @@ app.post("/api/auth/login", (req: Request, res: Response) => {
     !account ||
     !verifyPassword(password, account.passwordSalt, account.passwordHash)
   ) {
-    res.status(401).json({ error: "Invalid operator email or password." });
+    res.status(401).json({ error: "Invalid email or password" });
     return;
   }
 
