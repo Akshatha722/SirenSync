@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SirenSync | Operator Registration</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="brand-icon">🚑</div>
+            <div>
+                <h2>SirenSync</h2>
+                <span>TRAFFIC INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <h1>Operator Registration</h1>
+        <p class="auth-subtitle">Create an authorized traffic operator account to monitor intersections and manage emergency signal priority.</p>
+
+        <div id="registerBanner" class="status-banner"></div>
+
+        <form id="registerForm" class="auth-form">
+            <div class="auth-field">
+                <label for="regName">FULL NAME</label>
+                <input id="regName" name="name" type="text" autocomplete="name" placeholder="Jane Doe" minlength="2" maxlength="80" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="regBadge">OPERATOR BADGE ID</label>
+                <input id="regBadge" name="badgeId" type="text" placeholder="OP-104" minlength="2" maxlength="40" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="regEmail">OPERATOR EMAIL</label>
+                <input id="regEmail" name="email" type="email" autocomplete="email" placeholder="operator@sirensync.org" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="regPassword">PASSWORD (MIN 8 CHARACTERS)</label>
+                <input id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="Create a strong password" minlength="8" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="regConfirm">CONFIRM PASSWORD</label>
+                <input id="regConfirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="8" required>
+            </div>
+
+            <button type="submit" class="auth-submit" id="registerSubmit">CREATE OPERATOR ACCOUNT</button>
+        </form>
+
+        <div class="auth-footer">
+            <span>Already registered? <a href="/login">Sign in</a></span>
+            <a href="/">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const banner = document.getElementById("registerBanner");
+
+            document.getElementById("registerForm").addEventListener("submit", async function (e) {
+                e.preventDefault();
+                const submitBtn = document.getElementById("registerSubmit");
+                banner.className = "status-banner";
+                banner.textContent = "";
+
+                const name = document.getElementById("regName").value.trim();
+                const badgeId = document.getElementById("regBadge").value.trim();
+                const email = document.getElementById("regEmail").value.trim();
+                const password = document.getElementById("regPassword").value;
+                const confirmPassword = document.getElementById("regConfirm").value;
+
+                if (password !== confirmPassword) {
+                    banner.className = "status-banner error";
+                    banner.textContent = "Passwords do not match.";
+                    return;
+                }
+
+                submitBtn.disabled = true;
+
+                try {
+                    const res = await fetch("/api/auth/register", {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: name,
+                            badgeId: badgeId,
+                            email: email,
+                            password: password
+                        })
+                    });
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        banner.className = "status-banner error";
+                        banner.textContent = data.error || "Unable to register operator account.";
+                        submitBtn.disabled = false;
+                        return;
+                    }
+
+                    window.location.href = data.redirect || "/login?registered=1";
+                } catch (err) {
+                    banner.className = "status-banner error";
+                    banner.textContent = "Unable to connect to registration service.";
+                    submitBtn.disabled = false;
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

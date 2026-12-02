@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SirenSync | Traffic Analytics</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+
+<body data-page="traffic-analytics">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🚑</div>
+            <div>
+                <h2>SirenSync</h2>
+                <span>TRAFFIC INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="/dashboard/live-traffic" class="nav-item">
+                <span>🚦</span> Live Traffic
+            </a>
+
+            <a href="/dashboard/emergency-control" class="nav-item">
+                <span>🚑</span> Emergency Control
+            </a>
+
+            <a href="/dashboard/traffic-analytics" class="nav-item active">
+                <span>▥</span> Traffic Analytics
+            </a>
+
+            <a href="/dashboard/emergency-history" class="nav-item">
+                <span>◷</span> Emergency History
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Online</strong>
+                    <small>All services running</small>
+                </div>
+            </div>
+
+            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
+            <p>SirenSync © 2026</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <h3>Traffic Analytics</h3>
+                <p>Lane Density, Vehicle Volume & Adaptive Timing Statistics</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="operator-chip" id="operatorChip">Operator</div>
+                <div class="connection-status">
+                    <span class="status-dot"></span>
+                    SYSTEM ONLINE
+                </div>
+            </div>
+
+        </header>
+
+        <div class="page-content">
+
+            <div class="welcome">
+                <div>
+                    <span class="eyebrow">TRAFFIC ANALYTICS</span>
+                    <h1>Intersection Density & Statistics</h1>
+                    <p>Compare vehicle volumes across all four approaches and monitor adaptive green-signal allocations.</p>
+                </div>
+            </div>
+
+            <!-- SUMMARY STATS -->
+            <div class="cards">
+
+                <div class="card">
+                    <div class="card-top">
+                        <span>Total Vehicles</span>
+                        <div class="card-icon cyan">▥</div>
+                    </div>
+                    <div class="value blue" id="analyticsTotal">0</div>
+                    <small>Across all 4 lanes</small>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <span>Busiest Lane</span>
+                        <div class="card-icon purple">↑</div>
+                    </div>
+                    <div class="value" id="analyticsPeakLane">Balanced</div>
+                    <small>Highest vehicle load</small>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <span>Average per Lane</span>
+                        <div class="card-icon green-icon">⌘</div>
+                    </div>
+                    <div class="value green" id="analyticsAverage">0.0</div>
+                    <small>Mean vehicles/approach</small>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <span>Full Signal Cycle</span>
+                        <div class="card-icon blue">◷</div>
+                    </div>
+                    <div class="value blue"><span id="analyticsCycle">120</span>s</div>
+                    <small>Adaptive cycle total</small>
+                </div>
+
+            </div>
+
+            <!-- TRAFFIC DENSITY BY LANE -->
+            <section class="section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">LANE DENSITY BREAKDOWN</span>
+                        <h2>Live Traffic Density</h2>
+                    </div>
+
+                    <span class="live-badge">
+                        <span class="status-dot"></span>
+                        LIVE DATA
+                    </span>
+                </div>
+
+                <div class="density-card">
+
+                    <div class="density-item">
+                        <div>
+                            <span class="density-direction">↑</span>
+                            <strong>North</strong>
+                        </div>
+                        <span id="northDensity" class="density-level">LOW</span>
+                        <p><span id="northCount">0</span> vehicles detected</p>
+                    </div>
+
+                    <div class="density-item">
+                        <div>
+                            <span class="density-direction">↓</span>
+                            <strong>South</strong>
+                        </div>
+                        <span id="southDensity" class="density-level">LOW</span>
+                        <p><span id="southCount">0</span> vehicles detected</p>
+                    </div>
+
+                    <div class="density-item">
+                        <div>
+                            <span class="density-direction">→</span>
+                            <strong>East</strong>
+                        </div>
+                        <span id="eastDensity" class="density-level">LOW</span>
+                        <p><span id="eastCount">0</span> vehicles detected</p>
+                    </div>
+
+                    <div class="density-item">
+                        <div>
+                            <span class="density-direction">←</span>
+                            <strong>West</strong>
+                        </div>
+                        <span id="westDensity" class="density-level">LOW</span>
+                        <p><span id="westCount">0</span> vehicles detected</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CHARTS & LANE COMPARISON -->
+            <div class="analytics-grid">
+
+                <section class="chart-card">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">VISUALIZATION</span>
+                            <h2>Lane Volume Chart</h2>
+                        </div>
+                    </div>
+
+                    <div class="chart-canvas-wrap">
+                        <canvas id="trafficChartCanvas" width="520" height="240"></canvas>
+                    </div>
+                </section>
+
+                <section class="chart-card">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">TRAFFIC COMPARISON</span>
+                            <h2>Share & Adaptive Duration</h2>
+                        </div>
+                    </div>
+
+                    <div class="chart-bars" id="comparisonBars">
+                        <div class="chart-bar-row">
+                            <div class="chart-bar-header">
+                                <span>↑ North Lane</span>
+                                <span id="northShareText">0 vehicles (0%) · 30s</span>
+                            </div>
+                            <div class="chart-track">
+                                <div class="chart-fill" id="northBarFill"></div>
+                            </div>
+                        </div>
+
+                        <div class="chart-bar-row">
+                            <div class="chart-bar-header">
+                                <span>↓ South Lane</span>
+                                <span id="southShareText">0 vehicles (0%) · 30s</span>
+                            </div>
+                            <div class="chart-track">
+                                <div class="chart-fill" id="southBarFill"></div>
+                            </div>
+                        </div>
+
+                        <div class="chart-bar-row">
+                            <div class="chart-bar-header">
+                                <span>→ East Lane</span>
+                                <span id="eastShareText">0 vehicles (0%) · 30s</span>
+                            </div>
+                            <div class="chart-track">
+                                <div class="chart-fill" id="eastBarFill"></div>
+                            </div>
+                        </div>
+
+                        <div class="chart-bar-row">
+                            <div class="chart-bar-header">
+                                <span>← West Lane</span>
+                                <span id="westShareText">0 vehicles (0%) · 30s</span>
+                            </div>
+                            <div class="chart-track">
+                                <div class="chart-fill" id="westBarFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <footer>
+                <h3>🚑 SirenSync</h3>
+                <p>Intelligent Emergency Traffic Management System</p>
+                <span>© 2026 SirenSync | AI-Powered Traffic Intelligence</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/static/js/dashboard.js?v=4"></script>
+
+</body>
+</html>

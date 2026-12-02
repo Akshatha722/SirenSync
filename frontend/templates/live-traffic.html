@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SirenSync | Live Traffic</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+
+<body data-page="live-traffic">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🚑</div>
+            <div>
+                <h2>SirenSync</h2>
+                <span>TRAFFIC INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="/dashboard/live-traffic" class="nav-item active">
+                <span>🚦</span> Live Traffic
+            </a>
+
+            <a href="/dashboard/emergency-control" class="nav-item">
+                <span>🚑</span> Emergency Control
+            </a>
+
+            <a href="/dashboard/traffic-analytics" class="nav-item">
+                <span>▥</span> Traffic Analytics
+            </a>
+
+            <a href="/dashboard/emergency-history" class="nav-item">
+                <span>◷</span> Emergency History
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Online</strong>
+                    <small>All services running</small>
+                </div>
+            </div>
+
+            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
+            <p>SirenSync © 2026</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <h3>Live Traffic</h3>
+                <p>Real-Time Four-Lane Intersection Signal & Vehicle Feed</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="operator-chip" id="operatorChip">Operator</div>
+                <div class="connection-status">
+                    <span class="status-dot"></span>
+                    SYSTEM ONLINE
+                </div>
+            </div>
+
+        </header>
+
+        <div class="page-content">
+
+            <div class="welcome">
+                <div>
+                    <span class="eyebrow">LIVE MONITORING</span>
+                    <h1>Live Traffic Signal Monitoring</h1>
+                    <p>Real-time lane signals, vehicle counts, traffic density levels, and active green phase countdown.</p>
+                </div>
+            </div>
+
+            <!-- EMERGENCY ALERT -->
+            <div id="emergencyAlert" style="display:none;">
+                🚨 AMBULANCE DETECTED! EMERGENCY PRIORITY ACTIVE
+            </div>
+
+            <!-- FOUR LANES -->
+            <section class="section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">FOUR-WAY INTERSECTION</span>
+                        <h2>North, South, East & West Lanes</h2>
+                    </div>
+
+                    <span class="live-badge">
+                        <span class="status-dot"></span>
+                        LIVE UPDATES
+                    </span>
+                </div>
+
+                <div class="signals">
+
+                    <div class="signal">
+                        <div class="signal-heading">
+                            <span class="lane-icon">↑</span>
+                            <h4>North Lane</h4>
+                        </div>
+                        <div class="light" id="north"></div>
+                        <p id="northStatus">Waiting</p>
+                        <div class="signal-meta">
+                            <div class="signal-meta-row">
+                                <span>Vehicles</span>
+                                <strong id="northCount">0</strong>
+                            </div>
+                            <div class="signal-meta-row">
+                                <span>Density</span>
+                                <span id="northDensity" class="density-level">LOW</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="signal">
+                        <div class="signal-heading">
+                            <span class="lane-icon">↓</span>
+                            <h4>South Lane</h4>
+                        </div>
+                        <div class="light" id="south"></div>
+                        <p id="southStatus">Waiting</p>
+                        <div class="signal-meta">
+                            <div class="signal-meta-row">
+                                <span>Vehicles</span>
+                                <strong id="southCount">0</strong>
+                            </div>
+                            <div class="signal-meta-row">
+                                <span>Density</span>
+                                <span id="southDensity" class="density-level">LOW</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="signal">
+                        <div class="signal-heading">
+                            <span class="lane-icon">→</span>
+                            <h4>East Lane</h4>
+                        </div>
+                        <div class="light" id="east"></div>
+                        <p id="eastStatus">Waiting</p>
+                        <div class="signal-meta">
+                            <div class="signal-meta-row">
+                                <span>Vehicles</span>
+                                <strong id="eastCount">0</strong>
+                            </div>
+                            <div class="signal-meta-row">
+                                <span>Density</span>
+                                <span id="eastDensity" class="density-level">LOW</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="signal">
+                        <div class="signal-heading">
+                            <span class="lane-icon">←</span>
+                            <h4>West Lane</h4>
+                        </div>
+                        <div class="light" id="west"></div>
+                        <p id="westStatus">Waiting</p>
+                        <div class="signal-meta">
+                            <div class="signal-meta-row">
+                                <span>Vehicles</span>
+                                <strong id="westCount">0</strong>
+                            </div>
+                            <div class="signal-meta-row">
+                                <span>Density</span>
+                                <span id="westDensity" class="density-level">LOW</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- SIGNAL TIMING -->
+            <section class="section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">SIGNAL TIMING</span>
+                        <h2>Current Signal Phase</h2>
+                    </div>
+                </div>
+
+                <div class="signal-info-grid">
+                    <div class="info-box">
+                        <span>Current Active Green Lane</span>
+                        <strong id="lane">North</strong>
+                    </div>
+
+                    <div class="info-box">
+                        <span>Remaining Green Time</span>
+                        <strong><span id="time">30</span> seconds</strong>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- SENSOR / VEHICLE COUNT UPDATE -->
+            <section class="section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">TRAFFIC SENSOR FEED</span>
+                        <h2>Update Lane Vehicle Count</h2>
+                    </div>
+                    <span class="control-badge">ADAPTIVE TIMING API</span>
+                </div>
+
+                <form id="trafficCountForm" class="traffic-updater-form">
+                    <div class="input-group">
+                        <label for="countLaneSelect">SELECT LANE</label>
+                        <select id="countLaneSelect">
+                            <option value="North">North Lane</option>
+                            <option value="South">South Lane</option>
+                            <option value="East">East Lane</option>
+                            <option value="West">West Lane</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="countValueInput">VEHICLE COUNT</label>
+                        <input id="countValueInput" type="number" min="0" max="500" value="0" required>
+                    </div>
+
+                    <button type="submit" class="start-button">UPDATE VEHICLE COUNT</button>
+                </form>
+
+                <div class="emergency-message">
+                    <span class="status-dot"></span>
+                    <p id="trafficUpdateMessage">Connected to live /api/traffic/count and /api/status feeds.</p>
+                </div>
+
+            </section>
+
+            <footer>
+                <h3>🚑 SirenSync</h3>
+                <p>Intelligent Emergency Traffic Management System</p>
+                <span>© 2026 SirenSync | AI-Powered Traffic Intelligence</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/static/js/dashboard.js?v=4"></script>
+
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SirenSync | Emergency History</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+
+<body data-page="emergency-history">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🚑</div>
+            <div>
+                <h2>SirenSync</h2>
+                <span>TRAFFIC INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="/dashboard/live-traffic" class="nav-item">
+                <span>🚦</span> Live Traffic
+            </a>
+
+            <a href="/dashboard/emergency-control" class="nav-item">
+                <span>🚑</span> Emergency Control
+            </a>
+
+            <a href="/dashboard/traffic-analytics" class="nav-item">
+                <span>▥</span> Traffic Analytics
+            </a>
+
+            <a href="/dashboard/emergency-history" class="nav-item active">
+                <span>◷</span> Emergency History
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Online</strong>
+                    <small>All services running</small>
+                </div>
+            </div>
+
+            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
+            <p>SirenSync © 2026</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <h3>Emergency History</h3>
+                <p>Emergency Priority Audit Log & CSV Export</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="operator-chip" id="operatorChip">Operator</div>
+                <div class="connection-status">
+                    <span class="status-dot"></span>
+                    SYSTEM ONLINE
+                </div>
+            </div>
+
+        </header>
+
+        <div class="page-content">
+
+            <div class="welcome">
+                <div>
+                    <span class="eyebrow">SYSTEM RECORDS</span>
+                    <h1>Emergency Event History</h1>
+                    <p>Review all emergency priority activations, signal restorations, timestamps, and export CSV reports.</p>
+                </div>
+            </div>
+
+            <!-- EMERGENCY HISTORY TABLE -->
+            <section class="history-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">AUDIT LOGS</span>
+                        <h2>Recorded Emergency Events</h2>
+                    </div>
+
+                    <div class="section-actions">
+                        <span class="control-badge">EVENT LOGS</span>
+                        <button type="button" class="download-button" onclick="downloadEmergencyReport()">
+                            ⬇ Download CSV Report
+                        </button>
+                    </div>
+                </div>
+
+                <div id="historyBanner" class="status-banner"></div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Event</th>
+                                <th>Date & Time</th>
+                                <th>Ambulance Lane</th>
+                                <th>Previous Signal Lane</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="historyTable">
+                            <tr>
+                                <td colspan="4">Loading emergency history...</td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <footer>
+                <h3>🚑 SirenSync</h3>
+                <p>Intelligent Emergency Traffic Management System</p>
+                <span>© 2026 SirenSync | AI-Powered Traffic Intelligence</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/static/js/dashboard.js?v=4"></script>
+
+</body>
+</html>

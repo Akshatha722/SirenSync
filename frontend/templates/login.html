@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SirenSync | Operator Login</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-card">
+        <div class="auth-brand">
+            <div class="brand-icon">🚑</div>
+            <div>
+                <h2>SirenSync</h2>
+                <span>TRAFFIC INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <h1>Operator Login</h1>
+        <p class="auth-subtitle">Sign in with your registered operator credentials to access the SirenSync Command Center.</p>
+
+        <div id="authBanner" class="status-banner"></div>
+
+        <form id="loginForm" class="auth-form">
+            <div class="auth-field">
+                <label for="loginEmail">OPERATOR EMAIL</label>
+                <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="operator@sirensync.org" required>
+            </div>
+
+            <div class="auth-field">
+                <label for="loginPassword">PASSWORD</label>
+                <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="auth-submit" id="loginSubmit">SIGN IN TO COMMAND CENTER</button>
+        </form>
+
+        <div class="auth-footer">
+            <span>New operator? <a href="/register">Register account</a></span>
+            <a href="/">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const banner = document.getElementById("authBanner");
+            const params = new URLSearchParams(window.location.search);
+
+            if (params.get("registered") === "1") {
+                banner.className = "status-banner success";
+                banner.textContent = "Registration successful. Please sign in with your operator credentials.";
+            }
+
+            document.getElementById("loginForm").addEventListener("submit", async function (e) {
+                e.preventDefault();
+                const submitBtn = document.getElementById("loginSubmit");
+                submitBtn.disabled = true;
+                banner.className = "status-banner";
+                banner.textContent = "";
+
+                const email = document.getElementById("loginEmail").value.trim();
+                const password = document.getElementById("loginPassword").value;
+
+                try {
+                    const res = await fetch("/api/auth/login", {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: email, password: password })
+                    });
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        banner.className = "status-banner error";
+                        banner.textContent = data.error || "Sign in failed. Check your credentials.";
+                        submitBtn.disabled = false;
+                        return;
+                    }
+
+                    window.location.href = data.redirect || "/dashboard";
+                } catch (err) {
+                    banner.className = "status-banner error";
+                    banner.textContent = "Unable to connect to authentication service.";
+                    submitBtn.disabled = false;
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

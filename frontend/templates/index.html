@@ -4,13 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SirenSync | Traffic Command Center</title>
-
-    <link rel="stylesheet" href="/static/css/style.css?v=3">
+    <title>SirenSync | Overview</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=4">
 </head>
 
-<body>
+<body data-page="overview">
 
 <div class="dashboard-layout">
 
@@ -28,23 +26,23 @@
         <div class="nav-heading">MAIN MENU</div>
 
         <nav class="sidebar-nav">
-            <a href="#overview" class="nav-item active">
+            <a href="/dashboard" class="nav-item active">
                 <span>▦</span> Overview
             </a>
 
-            <a href="#traffic-monitoring" class="nav-item">
+            <a href="/dashboard/live-traffic" class="nav-item">
                 <span>🚦</span> Live Traffic
             </a>
 
-            <a href="#emergency-control" class="nav-item">
+            <a href="/dashboard/emergency-control" class="nav-item">
                 <span>🚑</span> Emergency Control
             </a>
 
-            <a href="#traffic-density" class="nav-item">
+            <a href="/dashboard/traffic-analytics" class="nav-item">
                 <span>▥</span> Traffic Analytics
             </a>
 
-            <a href="#emergency-history" class="nav-item">
+            <a href="/dashboard/emergency-history" class="nav-item">
                 <span>◷</span> Emergency History
             </a>
         </nav>
@@ -58,11 +56,11 @@
                 </div>
             </div>
 
+            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
             <p>SirenSync © 2026</p>
         </div>
 
     </aside>
-
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
@@ -71,11 +69,12 @@
         <header class="topbar">
 
             <div>
-                <h3>Command Center</h3>
+                <h3>Overview</h3>
                 <p>Intelligent Emergency Traffic Management</p>
             </div>
 
             <div class="topbar-right">
+                <div class="operator-chip" id="operatorChip">Operator</div>
                 <div class="connection-status">
                     <span class="status-dot"></span>
                     SYSTEM ONLINE
@@ -84,26 +83,22 @@
 
         </header>
 
-
         <div class="page-content">
 
-            <!-- OVERVIEW -->
             <section id="overview">
 
                 <div class="welcome">
                     <div>
                         <span class="eyebrow">DASHBOARD OVERVIEW</span>
-                        <h1>Traffic Management Dashboard</h1>
-                        <p>Monitor traffic conditions and manage emergency vehicle priority in real time.</p>
+                        <h1>Traffic Management Overview</h1>
+                        <p>Monitor intersection status, ambulance detection, active signals, and system health in real time.</p>
                     </div>
                 </div>
-
 
                 <!-- EMERGENCY ALERT -->
                 <div id="emergencyAlert" style="display:none;">
                     🚨 AMBULANCE DETECTED! EMERGENCY PRIORITY ACTIVE
                 </div>
-
 
                 <!-- STATISTICS -->
                 <div class="cards">
@@ -118,7 +113,6 @@
                         <small>Backend connection</small>
                     </div>
 
-
                     <div class="card">
                         <div class="card-top">
                             <span>Ambulance Detection</span>
@@ -129,7 +123,6 @@
                         <small>AI detection status</small>
                     </div>
 
-
                     <div class="card">
                         <div class="card-top">
                             <span>Traffic Signal</span>
@@ -139,7 +132,6 @@
                         <div class="value green" id="traffic">GREEN</div>
                         <small>Current signal state</small>
                     </div>
-
 
                     <div class="card">
                         <div class="card-top">
@@ -155,14 +147,13 @@
 
             </section>
 
-
-            <!-- TRAFFIC SIGNAL MONITORING -->
-            <section class="section" id="traffic-monitoring">
+            <!-- SYSTEM SUMMARY -->
+            <section class="section">
 
                 <div class="section-heading">
                     <div>
-                        <span class="eyebrow">LIVE MONITORING</span>
-                        <h2>Traffic Signal Monitoring</h2>
+                        <span class="eyebrow">SYSTEM SUMMARY</span>
+                        <h2>Intersection Command Summary</h2>
                     </div>
 
                     <span class="live-badge">
@@ -171,251 +162,62 @@
                     </span>
                 </div>
 
+                <div class="summary-grid">
 
-                <div class="signals">
+                    <div class="summary-panel">
+                        <h3>Real-Time Operational Summary</h3>
+                        <p id="overviewSummaryText">
+                            SirenSync is actively monitoring all four intersection approaches and managing adaptive signal timings.
+                        </p>
 
-                    <div class="signal">
-                        <div class="signal-heading">
-                            <span class="lane-icon">↑</span>
-                            <h4>North Lane</h4>
+                        <div class="summary-metrics">
+                            <div class="summary-metric-item">
+                                <span>Active Green Lane</span>
+                                <strong id="lane">North</strong>
+                            </div>
+                            <div class="summary-metric-item">
+                                <span>Remaining Green Time</span>
+                                <strong><span id="time">30</span>s</strong>
+                            </div>
+                            <div class="summary-metric-item">
+                                <span>Total Vehicles Monitored</span>
+                                <strong id="overviewTotalVehicles">0</strong>
+                            </div>
+                            <div class="summary-metric-item">
+                                <span>Logged Emergency Events</span>
+                                <strong id="overviewEventCount">0</strong>
+                            </div>
                         </div>
-
-                        <div class="light" id="north"></div>
-                        <p id="northStatus">Waiting</p>
                     </div>
 
+                    <div class="summary-panel">
+                        <h3>Command Modules</h3>
+                        <p>Jump directly to dedicated monitoring, priority control, analytics, and audit views.</p>
 
-                    <div class="signal">
-                        <div class="signal-heading">
-                            <span class="lane-icon">↓</span>
-                            <h4>South Lane</h4>
+                        <div class="quick-links">
+                            <a href="/dashboard/live-traffic" class="quick-link">
+                                <span>🚦 Live Traffic Monitoring</span>
+                                <span>→</span>
+                            </a>
+                            <a href="/dashboard/emergency-control" class="quick-link">
+                                <span>🚑 Emergency Control Center</span>
+                                <span>→</span>
+                            </a>
+                            <a href="/dashboard/traffic-analytics" class="quick-link">
+                                <span>▥ Traffic Analytics & Charts</span>
+                                <span>→</span>
+                            </a>
+                            <a href="/dashboard/emergency-history" class="quick-link">
+                                <span>◷ Emergency Event History</span>
+                                <span>→</span>
+                            </a>
                         </div>
-
-                        <div class="light" id="south"></div>
-                        <p id="southStatus">Waiting</p>
-                    </div>
-
-
-                    <div class="signal">
-                        <div class="signal-heading">
-                            <span class="lane-icon">→</span>
-                            <h4>East Lane</h4>
-                        </div>
-
-                        <div class="light" id="east"></div>
-                        <p id="eastStatus">Waiting</p>
-                    </div>
-
-
-                    <div class="signal">
-                        <div class="signal-heading">
-                            <span class="lane-icon">←</span>
-                            <h4>West Lane</h4>
-                        </div>
-
-                        <div class="light" id="west"></div>
-                        <p id="westStatus">Waiting</p>
                     </div>
 
                 </div>
 
             </section>
 
-
-            <!-- EMERGENCY CONTROL -->
-            <section class="section" id="emergency-control">
-
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">PRIORITY MANAGEMENT</span>
-                        <h2>Emergency Control Center</h2>
-                    </div>
-
-                    <span class="control-badge">MANUAL CONTROL</span>
-                </div>
-
-
-                <div class="emergency-content">
-
-                    <div class="emergency-description">
-                        <div class="emergency-icon">🚑</div>
-
-                        <div>
-                            <h3>Ambulance Priority Control</h3>
-                            <p>Select the approaching ambulance lane to activate emergency signal priority.</p>
-                        </div>
-                    </div>
-
-
-                    <div class="control-form">
-
-                        <div class="input-group">
-                            <label for="ambulanceLane">SELECT AMBULANCE LANE</label>
-
-                            <select id="ambulanceLane">
-                                <option value="North">North Lane</option>
-                                <option value="South">South Lane</option>
-                                <option value="East">East Lane</option>
-                                <option value="West">West Lane</option>
-                            </select>
-                        </div>
-
-
-                        <div class="control-buttons">
-
-                            <button class="start-button" onclick="startEmergency()">
-                                🚑 START EMERGENCY
-                            </button>
-
-                            <button class="stop-button" onclick="stopEmergency()">
-                                ■ STOP EMERGENCY
-                            </button>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="emergency-message">
-                        <span class="status-dot"></span>
-                        <p id="emergencyMessage">No active emergency</p>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- SIGNAL INFORMATION -->
-            <section class="section" id="signal-information">
-
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">SIGNAL STATUS</span>
-                        <h2>Current Signal Information</h2>
-                    </div>
-                </div>
-
-
-                <div class="signal-info-grid">
-
-                    <div class="info-box">
-                        <span>Current Active Lane</span>
-                        <strong id="lane">North</strong>
-                    </div>
-
-                    <div class="info-box">
-                        <span>Remaining Green Time</span>
-                        <strong><span id="time">30</span> seconds</strong>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- TRAFFIC DENSITY -->
-            <section class="section" id="traffic-density">
-
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">TRAFFIC ANALYTICS</span>
-                        <h2>Live Traffic Density</h2>
-                    </div>
-
-                    <span class="live-badge">
-                        <span class="status-dot"></span>
-                        LIVE DATA
-                    </span>
-                </div>
-
-
-                <div class="density-card">
-
-                    <div class="density-item">
-                        <div>
-                            <span class="density-direction">↑</span>
-                            <strong>North</strong>
-                        </div>
-                        <span id="northDensity" class="density-level">LOW</span>
-                        <p><span id="northCount">0</span> vehicles detected</p>
-                    </div>
-
-
-                    <div class="density-item">
-                        <div>
-                            <span class="density-direction">↓</span>
-                            <strong>South</strong>
-                        </div>
-                        <span id="southDensity" class="density-level">LOW</span>
-                        <p><span id="southCount">0</span> vehicles detected</p>
-                    </div>
-
-
-                    <div class="density-item">
-                        <div>
-                            <span class="density-direction">→</span>
-                            <strong>East</strong>
-                        </div>
-                        <span id="eastDensity" class="density-level">LOW</span>
-                        <p><span id="eastCount">0</span> vehicles detected</p>
-                    </div>
-
-
-                    <div class="density-item">
-                        <div>
-                            <span class="density-direction">←</span>
-                            <strong>West</strong>
-                        </div>
-                        <span id="westDensity" class="density-level">LOW</span>
-                        <p><span id="westCount">0</span> vehicles detected</p>
-                    </div>
-
-                </div>
-
-            </section>
-
-
-            <!-- EMERGENCY HISTORY -->
-            <section class="history-section" id="emergency-history">
-
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">SYSTEM RECORDS</span>
-                        <h2>Emergency Event History</h2>
-                    </div>
-
-                    <span class="control-badge">EVENT LOGS</span>
-                </div>
-
-
-                <div class="table-wrapper">
-
-                    <table>
-
-                        <thead>
-                            <tr>
-                                <th>Event</th>
-                                <th>Date & Time</th>
-                                <th>Ambulance Lane</th>
-                                <th>Previous Signal Lane</th>
-                            </tr>
-                        </thead>
-
-                        <tbody id="historyTable">
-                            <tr>
-                                <td colspan="4">Loading emergency history...</td>
-                            </tr>
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            </section>
-
-
-            <!-- FOOTER -->
             <footer>
                 <h3>🚑 SirenSync</h3>
                 <p>Intelligent Emergency Traffic Management System</p>
@@ -428,8 +230,7 @@
 
 </div>
 
-
-<script src="/static/js/dashboard.js"></script>
+<script src="/static/js/dashboard.js?v=4"></script>
 
 </body>
 </html>

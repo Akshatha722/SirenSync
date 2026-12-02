@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SirenSync | Emergency Control</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+
+<body data-page="emergency-control">
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🚑</div>
+            <div>
+                <h2>SirenSync</h2>
+                <span>TRAFFIC INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="nav-heading">MAIN MENU</div>
+
+        <nav class="sidebar-nav">
+            <a href="/dashboard" class="nav-item">
+                <span>▦</span> Overview
+            </a>
+
+            <a href="/dashboard/live-traffic" class="nav-item">
+                <span>🚦</span> Live Traffic
+            </a>
+
+            <a href="/dashboard/emergency-control" class="nav-item active">
+                <span>🚑</span> Emergency Control
+            </a>
+
+            <a href="/dashboard/traffic-analytics" class="nav-item">
+                <span>▥</span> Traffic Analytics
+            </a>
+
+            <a href="/dashboard/emergency-history" class="nav-item">
+                <span>◷</span> Emergency History
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-status">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System Online</strong>
+                    <small>All services running</small>
+                </div>
+            </div>
+
+            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
+            <p>SirenSync © 2026</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div>
+                <h3>Emergency Control</h3>
+                <p>Ambulance Priority & Signal Override Center</p>
+            </div>
+
+            <div class="topbar-right">
+                <div class="operator-chip" id="operatorChip">Operator</div>
+                <div class="connection-status">
+                    <span class="status-dot"></span>
+                    SYSTEM ONLINE
+                </div>
+            </div>
+
+        </header>
+
+        <div class="page-content">
+
+            <div class="welcome">
+                <div>
+                    <span class="eyebrow">PRIORITY MANAGEMENT</span>
+                    <h1>Emergency Control Center</h1>
+                    <p>Monitor ambulance detection status and manually trigger or clear emergency lane priority.</p>
+                </div>
+            </div>
+
+            <!-- EMERGENCY ALERT -->
+            <div id="emergencyAlert" style="display:none;">
+                🚨 AMBULANCE DETECTED! EMERGENCY PRIORITY ACTIVE
+            </div>
+
+            <!-- STATUS CARDS -->
+            <div class="cards">
+
+                <div class="card">
+                    <div class="card-top">
+                        <span>Ambulance Detection</span>
+                        <div class="card-icon blue">🚑</div>
+                    </div>
+                    <div class="value blue" id="ambulance">Not Detected</div>
+                    <small>AI detection status</small>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <span>Emergency Status</span>
+                        <div class="card-icon purple">⚡</div>
+                    </div>
+                    <div class="value" id="emergency">Inactive</div>
+                    <small>Priority override state</small>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <span>Active Green Lane</span>
+                        <div class="card-icon green-icon">🚦</div>
+                    </div>
+                    <div class="value green" id="lane">North</div>
+                    <small>Current signal priority</small>
+                </div>
+
+                <div class="card">
+                    <div class="card-top">
+                        <span>Normal Cycle Timer</span>
+                        <div class="card-icon cyan">⌘</div>
+                    </div>
+                    <div class="value"><span id="time">30</span>s</div>
+                    <small>Remaining green time</small>
+                </div>
+
+            </div>
+
+            <!-- EMERGENCY CONTROL FORM -->
+            <section class="section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">PRIORITY OVERRIDE</span>
+                        <h2>Ambulance Priority Control</h2>
+                    </div>
+
+                    <span class="control-badge">MANUAL CONTROL</span>
+                </div>
+
+                <div class="emergency-content">
+
+                    <div class="emergency-description">
+                        <div class="emergency-icon">🚑</div>
+
+                        <div>
+                            <h3>Activate or Restore Intersection Signal</h3>
+                            <p>Select the approaching ambulance lane to switch that lane to GREEN immediately and pause normal cycling.</p>
+                        </div>
+                    </div>
+
+                    <div class="control-form">
+
+                        <div class="input-group">
+                            <label for="ambulanceLane">SELECT AMBULANCE LANE</label>
+
+                            <select id="ambulanceLane">
+                                <option value="North">North Lane</option>
+                                <option value="South">South Lane</option>
+                                <option value="East">East Lane</option>
+                                <option value="West">West Lane</option>
+                            </select>
+                        </div>
+
+                        <div class="control-buttons">
+
+                            <button type="button" class="start-button" onclick="startEmergency()">
+                                🚑 ACTIVATE EMERGENCY PRIORITY
+                            </button>
+
+                            <button type="button" class="stop-button" onclick="stopEmergency()">
+                                ■ STOP EMERGENCY
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="emergency-message">
+                        <span class="status-dot"></span>
+                        <p id="emergencyMessage">No active emergency</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <footer>
+                <h3>🚑 SirenSync</h3>
+                <p>Intelligent Emergency Traffic Management System</p>
+                <span>© 2026 SirenSync | AI-Powered Traffic Intelligence</span>
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script src="/static/js/dashboard.js?v=4"></script>
+
+</body>
+</html>

@@ -24,3 +24,7 @@ uploads/*
 # Log files
 logs/*
 !logs/.gitkeep
+
+# Node.js
+node_modules/
+dist/
