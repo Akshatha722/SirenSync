@@ -404,7 +404,6 @@
         patchCtx: null,
         sourceCanvas: null,
         sourceCtx: null,
-        staticTestActive: false,
     };
 
     function setElText(id, text) {
@@ -758,7 +757,6 @@
 
     async function startCamera() {
         showSensorError("cameraErrorBanner", "");
-        state.staticTestActive = false;
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             const msg = "Camera API (getUserMedia) is not supported in this browser context.";
@@ -780,8 +778,6 @@
                 video.style.display = "block";
                 await video.play();
             }
-            const testImg = document.getElementById("testSamplePreview");
-            if (testImg) testImg.style.display = "none";
 
             setElText("cameraBtnLabel", "Camera Active");
             await reportSensorStatus({ cameraConnected: true, cameraError: null });
@@ -1088,74 +1084,6 @@
         await Promise.all([stopCamera(), stopMicrophone()]);
     }
 
-    async function testValidationSample() {
-        const select = document.getElementById("validationSampleSelect");
-        if (!select || !select.value) return;
-        showSensorError("cameraErrorBanner", "");
-
-        try {
-            const sampleName = select.value;
-            const res = await fetch("/api/vision/detect-image", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ sampleName }),
-            });
-            const report = await res.json();
-            if (!res.ok) {
-                showSensorError("cameraErrorBanner", report.error || "Sample detection failed.");
-                return;
-            }
-
-            const preview = document.getElementById("testSamplePreview");
-            const video = document.getElementById("cameraFeed");
-            const overlay = document.getElementById("cameraOverlay");
-
-            if (video && !state.videoStream) video.style.display = "none";
-            if (preview) {
-                preview.onload = () => {
-                    if (overlay) {
-                        overlay.width = report.width || preview.naturalWidth || 640;
-                        overlay.height = report.height || preview.naturalHeight || 480;
-                        const ctx = overlay.getContext("2d");
-                        if (ctx) drawDetections(ctx, overlay.width, overlay.height, report.detections || []);
-                    }
-                };
-                preview.src = "/api/vision/sample/" + encodeURIComponent(sampleName);
-                preview.style.display = "block";
-            }
-
-            setElText(
-                "cameraDetectionReadout",
-                report.ambulanceDetected
-                    ? `Validation Test [${sampleName}]: AMBULANCE (${(report.confidence * 100).toFixed(1)}%) — Lane: ${report.lane}`
-                    : `Validation Test [${sampleName}]: No ambulance detected (${(report.detections || []).length} other vehicle(s))`
-            );
-        } catch (err) {
-            showSensorError("cameraErrorBanner", "Failed to run validation frame inference.");
-        }
-    }
-
-    async function loadValidationSamples() {
-        const select = document.getElementById("validationSampleSelect");
-        if (!select) return;
-        try {
-            const res = await fetch("/api/vision/samples", { credentials: "same-origin" });
-            if (!res.ok) return;
-            const data = await res.json();
-            const samples = Array.isArray(data.samples) ? data.samples : [];
-            select.innerHTML = "";
-            samples.forEach((name) => {
-                const opt = document.createElement("option");
-                opt.value = name;
-                opt.textContent = name;
-                select.appendChild(opt);
-            });
-        } catch {
-            // ignore
-        }
-    }
-
     async function saveDualConfig() {
         const windowInput = document.getElementById("cfgVerificationWindowSec");
         const clearInput = document.getElementById("cfgClearancePeriodSec");
@@ -1231,18 +1159,12 @@
 
                     <div class="camera-stage">
                         <video id="cameraFeed" autoplay playsinline muted></video>
-                        <img id="testSamplePreview" alt="Validation frame preview" style="display:none;" />
                         <canvas id="cameraOverlay" width="640" height="480"></canvas>
                     </div>
 
                     <div class="emergency-message">
                         <span class="status-dot"></span>
                         <p id="cameraDetectionReadout">Camera idle. Click Start Camera for live webcam detection.</p>
-                    </div>
-
-                    <div class="sample-test-row">
-                        <select id="validationSampleSelect" aria-label="Validation test image"></select>
-                        <button type="button" class="download-button" id="btnTestSample">Test Dataset Frame</button>
                     </div>
                 </div>
 
@@ -1304,10 +1226,7 @@
         document.getElementById("btnStopCam")?.addEventListener("click", stopCamera);
         document.getElementById("btnStartMic")?.addEventListener("click", startMicrophone);
         document.getElementById("btnStopMic")?.addEventListener("click", stopMicrophone);
-        document.getElementById("btnTestSample")?.addEventListener("click", testValidationSample);
         document.getElementById("btnSaveDualConfig")?.addEventListener("click", saveDualConfig);
-
-        loadValidationSamples();
     }
 
     if (document.readyState === "loading") {
