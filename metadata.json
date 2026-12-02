@@ -1,5 +1,8 @@
 {
   "name": "SirenSync",
   "description": "AI-Powered Smart Traffic Management System for emergency vehicle priority and real-time intersection monitoring.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
 }

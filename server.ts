@@ -1,13 +1,42 @@
 import express from "express";
 import type { NextFunction, Request, Response } from "express";
-import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  EmergencyManager,
+  isValidLane,
+  isValidTieBreakerRule,
+  LANES,
+  type DetectedAmbulanceInput,
+  type EmergencyEvent,
+} from "./src/emergency/emergencyManager.ts";
+import {
+  detectAmbulanceInImageBuffer,
+  loadAmbulanceModel,
+} from "./src/vision/detector.ts";
+import type { AmbulanceModelWeights, Lane } from "./src/vision/features.ts";
+import { buildBackendHealthReport } from "./src/health/healthMonitor.ts";
+import { AuthStore, type SessionRecord } from "./src/auth/authStore.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const BASE_DIR = __dirname;
 const TEMPLATES_DIR = path.join(BASE_DIR, "frontend", "templates");
+const DATASET_VAL_DIR = path.join(
+  BASE_DIR,
+  "datasets",
+  "ambulance_dataset",
+  "images",
+  "val"
+);
+const DATASET_NEG_DIR = path.join(
+  BASE_DIR,
+  "datasets",
+  "ambulance_dataset",
+  "images",
+  "negative"
+);
 
 const app = express();
 app.set("trust proxy", 1);
@@ -15,10 +44,8 @@ app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT) || 3000;
 const SESSION_COOKIE_NAME = "sirensync_session";
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
-const SESSION_SECRET =
-  process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
 
-app.use(express.json());
+app.use(express.json({ limit: "8mb" }));
 app.use(
   "/static",
   express.static(path.join(BASE_DIR, "frontend", "static"), {
@@ -28,122 +55,48 @@ app.use(
   })
 );
 
-type Lane = "North" | "South" | "East" | "West";
-type DensityLevel = "LOW" | "MEDIUM" | "HIGH";
+// Serve local TensorFlow.js & COCO-SSD browser bundles (zero external script CDN dependency)
+app.get("/vendor/tf.min.js", (_req: Request, res: Response) => {
+  res.sendFile(
+    path.join(BASE_DIR, "node_modules", "@tensorflow", "tfjs", "dist", "tf.min.js")
+  );
+});
 
-interface EmergencyEvent {
-  event: string;
-  date_time: string;
-  ambulance_lane: string;
-  previous_signal_lane: string;
-}
-
-interface SavedSignalState {
-  lane: Lane;
-  remaining: number;
-}
-
-interface OperatorAccount {
-  id: string;
-  name: string;
-  email: string;
-  badgeId: string;
-  passwordSalt: string;
-  passwordHash: string;
-  createdAt: string;
-}
-
-interface SessionRecord {
-  id: string;
-  operatorId: string;
-  name: string;
-  email: string;
-  badgeId: string;
-  expiresAt: number;
-}
+app.get("/vendor/coco-ssd.min.js", (_req: Request, res: Response) => {
+  res.sendFile(
+    path.join(
+      BASE_DIR,
+      "node_modules",
+      "@tensorflow-models",
+      "coco-ssd",
+      "dist",
+      "coco-ssd.min.js"
+    )
+  );
+});
 
 interface AuthenticatedRequest extends Request {
   operator?: SessionRecord;
+  rawSessionToken?: string;
 }
 
-const operatorsByEmail = new Map<string, OperatorAccount>();
-const sessionsById = new Map<string, SessionRecord>();
-
-const lanes: Lane[] = ["North", "South", "East", "West"];
-const MIN_GREEN_TIME = 15;
-const NORMAL_GREEN_TIME = 30;
-const MAX_GREEN_TIME = 45;
-
-const laneDurations: Record<Lane, number> = {
-  North: 30,
-  South: 30,
-  East: 30,
-  West: 30,
-};
-
-const trafficCounts: Record<Lane, number> = {
-  North: 0,
-  South: 0,
-  East: 0,
-  West: 0,
-};
-
-let startTimeMs = performance.now();
-let emergencyActive = false;
-let emergencyLane: Lane | null = null;
-let savedSignalState: SavedSignalState | null = null;
-let resumeStartTimeMs: number | null = null;
-let pausedLane: Lane | null = null;
-let pausedRemaining = 0;
-
-const emergencyEvents: EmergencyEvent[] = [];
-
-function hashPassword(password: string, saltHex: string): string {
-  return crypto.scryptSync(password, saltHex, 64).toString("hex");
+const authStore = new AuthStore();
+const emergencyManager = new EmergencyManager();
+let ambulanceModel: AmbulanceModelWeights | null = null;
+let ambulanceModelError: string | null = null;
+try {
+  ambulanceModel = loadAmbulanceModel();
+} catch (err) {
+  ambulanceModelError =
+    err instanceof Error ? err.message : "Failed to load YOLO ambulance model";
+  console.error("Ambulance model load error:", ambulanceModelError);
 }
 
-function verifyPassword(
-  password: string,
-  saltHex: string,
-  expectedHashHex: string
-): boolean {
-  const actualBuf = Buffer.from(hashPassword(password, saltHex), "hex");
-  const expectedBuf = Buffer.from(expectedHashHex, "hex");
-  if (actualBuf.length !== expectedBuf.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(actualBuf, expectedBuf);
-}
-
-function signSessionId(sessionId: string): string {
-  const signature = crypto
-    .createHmac("sha256", SESSION_SECRET)
-    .update(sessionId)
-    .digest("hex");
-  return `${sessionId}.${signature}`;
-}
-
-function verifySignedSessionCookie(rawValue: string): string | null {
-  const dotIndex = rawValue.indexOf(".");
-  if (dotIndex <= 0) return null;
-
-  const sessionId = rawValue.slice(0, dotIndex);
-  const providedSig = rawValue.slice(dotIndex + 1);
-  const expectedSig = crypto
-    .createHmac("sha256", SESSION_SECRET)
-    .update(sessionId)
-    .digest("hex");
-
-  const providedBuf = Buffer.from(providedSig, "utf8");
-  const expectedBuf = Buffer.from(expectedSig, "utf8");
-  if (providedBuf.length !== expectedBuf.length) {
-    return null;
-  }
-  if (!crypto.timingSafeEqual(providedBuf, expectedBuf)) {
-    return null;
-  }
-  return sessionId;
-}
+// Periodically evaluate emergency clearance timeouts even when frames stop arriving
+const evaluationTimer = setInterval(() => {
+  emergencyManager.evaluate(Date.now(), performance.now());
+}, 500);
+evaluationTimer.unref();
 
 function parseCookies(cookieHeader: string | undefined): Record<string, string> {
   const cookies: Record<string, string> = {};
@@ -244,22 +197,25 @@ function clearSessionCookie(req: Request, res: Response): void {
   res.setHeader("Set-Cookie", parts.join("; "));
 }
 
-function getAuthenticatedSession(req: Request): SessionRecord | null {
+function getRawSessionToken(req: Request): string | null {
   const cookies = parseCookies(req.headers.cookie);
   const rawToken = cookies[SESSION_COOKIE_NAME];
+  return rawToken ? rawToken : null;
+}
+
+function getAuthenticatedSession(req: Request): SessionRecord | null {
+  const rawToken = getRawSessionToken(req);
   if (!rawToken) return null;
+  return authStore.getSessionByToken(rawToken);
+}
 
-  const sessionId = verifySignedSessionCookie(rawToken);
-  if (!sessionId) return null;
-
-  const session = sessionsById.get(sessionId);
-  if (!session) return null;
-
-  if (Date.now() > session.expiresAt) {
-    sessionsById.delete(sessionId);
-    return null;
-  }
-  return session;
+function setNoCacheHeaders(res: Response): void {
+  res.setHeader(
+    "Cache-Control",
+    "no-store, no-cache, must-revalidate, private"
+  );
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
 }
 
 function verifySameOriginForMutation(req: Request, res: Response): boolean {
@@ -284,16 +240,20 @@ function verifySameOriginForMutation(req: Request, res: Response): boolean {
 }
 
 function requirePageAuth(req: Request, res: Response, next: NextFunction): void {
+  setNoCacheHeaders(res);
   const session = getAuthenticatedSession(req);
   if (!session) {
     res.redirect("/login");
     return;
   }
   (req as AuthenticatedRequest).operator = session;
+  (req as AuthenticatedRequest).rawSessionToken =
+    getRawSessionToken(req) ?? undefined;
   next();
 }
 
 function requireApiAuth(req: Request, res: Response, next: NextFunction): void {
+  setNoCacheHeaders(res);
   const session = getAuthenticatedSession(req);
   if (!session) {
     res.status(401).json({ error: "Authentication required" });
@@ -306,6 +266,8 @@ function requireApiAuth(req: Request, res: Response, next: NextFunction): void {
     return;
   }
   (req as AuthenticatedRequest).operator = session;
+  (req as AuthenticatedRequest).rawSessionToken =
+    getRawSessionToken(req) ?? undefined;
   next();
 }
 
@@ -315,65 +277,8 @@ function sendTemplate(res: Response, filename: string): void {
     res.status(404).send("Not found");
     return;
   }
-  res.setHeader("Cache-Control", "no-store");
+  setNoCacheHeaders(res);
   res.sendFile(resolvedPath);
-}
-
-function isValidLane(value: unknown): value is Lane {
-  return typeof value === "string" && lanes.includes(value as Lane);
-}
-
-function getDensity(count: number): DensityLevel {
-  if (count <= 2) return "LOW";
-  if (count <= 5) return "MEDIUM";
-  return "HIGH";
-}
-
-function formatDateTime(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
-
-function logEmergency(eventData: EmergencyEvent): void {
-  emergencyEvents.push(eventData);
-}
-
-function getNormalSignal(): { lane: Lane; remaining: number } {
-  if (resumeStartTimeMs !== null && pausedLane !== null) {
-    const elapsedAfterResume = (performance.now() - resumeStartTimeMs) / 1000;
-
-    if (elapsedAfterResume < pausedRemaining) {
-      const remaining = pausedRemaining - elapsedAfterResume;
-      return { lane: pausedLane, remaining: Math.max(0, Math.trunc(remaining)) };
-    }
-
-    const pausedIdx = lanes.indexOf(pausedLane);
-    const phaseOffset = lanes
-      .slice(0, pausedIdx)
-      .reduce((acc, l) => acc + laneDurations[l], 0);
-    const elapsedInLane = laneDurations[pausedLane] - pausedRemaining;
-
-    startTimeMs =
-      resumeStartTimeMs - (phaseOffset + elapsedInLane) * 1000;
-
-    resumeStartTimeMs = null;
-    pausedLane = null;
-    pausedRemaining = 0;
-  }
-
-  const elapsed = Math.trunc((performance.now() - startTimeMs) / 1000);
-  const cycleDuration = lanes.reduce((acc, l) => acc + laneDurations[l], 0);
-  let cyclePosition = cycleDuration > 0 ? elapsed % cycleDuration : 0;
-
-  for (const lane of lanes) {
-    const duration = laneDurations[lane];
-    if (cyclePosition < duration) {
-      return { lane, remaining: duration - cyclePosition };
-    }
-    cyclePosition -= duration;
-  }
-
-  return { lane: lanes[0], remaining: laneDurations[lanes[0]] };
 }
 
 // Public pages
@@ -400,6 +305,7 @@ app.get("/register", (req: Request, res: Response) => {
 // Auth API routes
 app.post("/api/auth/register", (req: Request, res: Response) => {
   if (!verifySameOriginForMutation(req, res)) return;
+  setNoCacheHeaders(res);
 
   const { name, email, badgeId, password } = req.body ?? {};
 
@@ -421,11 +327,11 @@ app.post("/api/auth/register", (req: Request, res: Response) => {
     return;
   }
 
-  if (
-    typeof badgeId !== "string" ||
-    badgeId.trim().length < 2 ||
-    badgeId.trim().length > 40
-  ) {
+  const effectiveBadgeId =
+    typeof badgeId === "string" && badgeId.trim().length > 0
+      ? badgeId.trim()
+      : "OP-STD";
+  if (effectiveBadgeId.length < 2 || effectiveBadgeId.length > 40) {
     res
       .status(400)
       .json({ error: "Operator badge ID must be 2-40 characters." });
@@ -443,28 +349,18 @@ app.post("/api/auth/register", (req: Request, res: Response) => {
     return;
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
-  if (operatorsByEmail.has(normalizedEmail)) {
-    res
-      .status(409)
-      .json({ error: "An operator account with this email already exists." });
+  const created = authStore.createOperator({
+    name: name.trim(),
+    email: email.trim(),
+    badgeId: effectiveBadgeId,
+    password,
+    role: "Traffic Operator",
+  });
+
+  if (!created.ok) {
+    res.status(409).json({ error: created.error });
     return;
   }
-
-  const salt = crypto.randomBytes(16).toString("hex");
-  const passwordHash = hashPassword(password, salt);
-
-  const account: OperatorAccount = {
-    id: crypto.randomUUID(),
-    name: name.trim(),
-    email: normalizedEmail,
-    badgeId: badgeId.trim().toUpperCase(),
-    passwordSalt: salt,
-    passwordHash,
-    createdAt: new Date().toISOString(),
-  };
-
-  operatorsByEmail.set(normalizedEmail, account);
 
   res.status(201).json({
     message: "Operator registered successfully.",
@@ -474,6 +370,7 @@ app.post("/api/auth/register", (req: Request, res: Response) => {
 
 app.post("/api/auth/login", (req: Request, res: Response) => {
   if (!verifySameOriginForMutation(req, res)) return;
+  setNoCacheHeaders(res);
 
   const { email, password } = req.body ?? {};
 
@@ -487,48 +384,37 @@ app.post("/api/auth/login", (req: Request, res: Response) => {
     return;
   }
 
-  const normalizedEmail = email.trim().toLowerCase();
-  const account = operatorsByEmail.get(normalizedEmail);
-
-  if (
-    !account ||
-    !verifyPassword(password, account.passwordSalt, account.passwordHash)
-  ) {
-    res.status(401).json({ error: "Invalid email or password" });
+  const verified = authStore.verifyCredentials(email, password);
+  if (!verified.ok) {
+    res.status(401).json({ error: verified.error });
     return;
   }
 
-  const sessionId = crypto.randomBytes(32).toString("hex");
-  const session: SessionRecord = {
-    id: sessionId,
-    operatorId: account.id,
-    name: account.name,
-    email: account.email,
-    badgeId: account.badgeId,
-    expiresAt: Date.now() + SESSION_TTL_MS,
-  };
-
-  sessionsById.set(sessionId, session);
-  const signedToken = signSessionId(sessionId);
-  setSessionCookie(req, res, signedToken);
+  const account = verified.operator;
+  const session = authStore.createSession(account.id, SESSION_TTL_MS);
+  setSessionCookie(req, res, session.rawToken);
 
   res.json({
     message: "Login successful.",
     redirect: "/dashboard",
     operator: {
+      id: account.id,
       name: account.name,
       email: account.email,
       badgeId: account.badgeId,
+      role: account.role,
+      createdAt: account.createdAt,
     },
   });
 });
 
 app.post("/api/auth/logout", (req: Request, res: Response) => {
   if (!verifySameOriginForMutation(req, res)) return;
+  setNoCacheHeaders(res);
 
-  const session = getAuthenticatedSession(req);
-  if (session) {
-    sessionsById.delete(session.id);
+  const rawToken = getRawSessionToken(req);
+  if (rawToken) {
+    authStore.deleteSessionByToken(rawToken);
   }
   clearSessionCookie(req, res);
   res.json({ message: "Signed out.", redirect: "/login" });
@@ -537,9 +423,13 @@ app.post("/api/auth/logout", (req: Request, res: Response) => {
 app.get("/api/auth/me", requireApiAuth, (req: Request, res: Response) => {
   const operator = (req as AuthenticatedRequest).operator!;
   res.json({
+    id: operator.operatorId,
     name: operator.name,
     email: operator.email,
     badgeId: operator.badgeId,
+    role: operator.role,
+    createdAt: operator.createdAt,
+    sessionExpiresAt: new Date(operator.expiresAt).toISOString(),
   });
 });
 
@@ -580,6 +470,379 @@ app.get(
   }
 );
 
+app.get(
+  "/dashboard/system-health",
+  requirePageAuth,
+  (_req: Request, res: Response) => {
+    sendTemplate(res, "system-health.html");
+  }
+);
+
+app.get(
+  "/dashboard/profile",
+  requirePageAuth,
+  (_req: Request, res: Response) => {
+    sendTemplate(res, "profile.html");
+  }
+);
+
+// Vision Model & Real Validation Sample Endpoints
+app.get("/api/vision/model", requireApiAuth, (_req: Request, res: Response) => {
+  if (!ambulanceModel) {
+    res.status(503).json({
+      error: ambulanceModelError || "YOLO ambulance detection model is unavailable",
+    });
+    return;
+  }
+  res.setHeader("Cache-Control", "no-store");
+  res.json(ambulanceModel);
+});
+
+app.get("/api/vision/samples", requireApiAuth, (_req: Request, res: Response) => {
+  const valFiles = fs.existsSync(DATASET_VAL_DIR)
+    ? fs.readdirSync(DATASET_VAL_DIR).filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+    : [];
+  const negFiles = fs.existsSync(DATASET_NEG_DIR)
+    ? fs
+        .readdirSync(DATASET_NEG_DIR)
+        .filter((f) => /\.(jpe?g|png|webp)$/i.test(f))
+        .slice(0, 4)
+        .map((f) => `negative_${f}`)
+    : [];
+  res.json({ samples: [...valFiles, ...negFiles] });
+});
+
+app.get(
+  "/api/vision/sample/:filename",
+  requireApiAuth,
+  (req: Request, res: Response) => {
+    const rawParam = Array.isArray(req.params.filename)
+      ? req.params.filename[0]
+      : req.params.filename;
+    const filename = path.basename(rawParam || "");
+    if (!filename || !/^[a-zA-Z0-9_.-]+$/.test(filename)) {
+      res.status(400).json({ error: "Invalid sample filename" });
+      return;
+    }
+
+    let resolvedPath = path.resolve(DATASET_VAL_DIR, filename);
+    let allowedDir = DATASET_VAL_DIR;
+
+    if (filename.startsWith("negative_")) {
+      const actualName = filename.replace(/^negative_/, "");
+      resolvedPath = path.resolve(DATASET_NEG_DIR, actualName);
+      allowedDir = DATASET_NEG_DIR;
+    }
+
+    if (!resolvedPath.startsWith(allowedDir + path.sep) || !fs.existsSync(resolvedPath)) {
+      res.status(404).json({ error: "Sample image not found" });
+      return;
+    }
+
+    res.sendFile(resolvedPath);
+  }
+);
+
+app.post(
+  "/api/vision/detect-image",
+  requireApiAuth,
+  async (req: Request, res: Response) => {
+    try {
+      const { imageBase64, sampleName } = req.body ?? {};
+      let imageBuffer: Buffer | null = null;
+
+      if (typeof sampleName === "string" && sampleName.trim()) {
+        const cleanName = path.basename(sampleName.trim());
+        const isNeg = cleanName.startsWith("negative_");
+        const targetDir = isNeg ? DATASET_NEG_DIR : DATASET_VAL_DIR;
+        const actualName = isNeg ? cleanName.replace(/^negative_/, "") : cleanName;
+        const resolvedPath = path.resolve(targetDir, actualName);
+        if (!resolvedPath.startsWith(targetDir + path.sep) || !fs.existsSync(resolvedPath)) {
+          res.status(404).json({ error: "Sample image not found" });
+          return;
+        }
+        imageBuffer = fs.readFileSync(resolvedPath);
+      } else if (typeof imageBase64 === "string" && imageBase64.trim()) {
+        const cleaned = imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, "");
+        imageBuffer = Buffer.from(cleaned, "base64");
+      }
+
+      if (!imageBuffer || imageBuffer.length === 0) {
+        res.status(400).json({ error: "Image data or sampleName is required" });
+        return;
+      }
+
+      if (!ambulanceModel) {
+        res.status(503).json({
+          error: ambulanceModelError || "YOLO ambulance detection model is unavailable",
+        });
+        return;
+      }
+
+      const report = await detectAmbulanceInImageBuffer(imageBuffer, ambulanceModel);
+      res.json(report);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Vision inference failed";
+      res.status(400).json({ error: message });
+    }
+  }
+);
+
+// Real Dual-Detection Sensor Ingestion & Configuration APIs
+app.post(
+  "/api/detection/sensors",
+  requireApiAuth,
+  (req: Request, res: Response) => {
+    const {
+      cameraConnected,
+      cameraError,
+      microphoneConnected,
+      microphoneError,
+    } = req.body ?? {};
+
+    emergencyManager.updateSensorConnection({
+      cameraConnected:
+        typeof cameraConnected === "boolean" ? cameraConnected : undefined,
+      cameraError:
+        cameraError === null || typeof cameraError === "string"
+          ? cameraError
+          : undefined,
+      microphoneConnected:
+        typeof microphoneConnected === "boolean" ? microphoneConnected : undefined,
+      microphoneError:
+        microphoneError === null || typeof microphoneError === "string"
+          ? microphoneError
+          : undefined,
+    });
+
+    res.json(emergencyManager.getStatus());
+  }
+);
+
+function sanitizeNormalizedBbox(
+  raw: unknown
+): [number, number, number, number] | null {
+  if (!Array.isArray(raw) || raw.length !== 4) return null;
+  const nums = raw.map((n) => Number(n));
+  if (nums.some((n) => !Number.isFinite(n))) return null;
+  return [nums[0], nums[1], nums[2], nums[3]];
+}
+
+app.post(
+  "/api/detection/vision",
+  requireApiAuth,
+  (req: Request, res: Response) => {
+    const {
+      cameraConnected,
+      cameraError,
+      ambulanceDetected,
+      lane,
+      confidence,
+      normalizedBbox,
+      bboxAreaRatio,
+      estimatedArrivalSec,
+      detectedAmbulances,
+      directionUncertain,
+      vehicleCountsByLane,
+      timestamp,
+    } = req.body ?? {};
+
+    if (typeof ambulanceDetected !== "boolean") {
+      res.status(400).json({ error: "ambulanceDetected boolean is required" });
+      return;
+    }
+
+    if (lane !== null && lane !== undefined && !isValidLane(lane)) {
+      res.status(400).json({ error: "Invalid lane" });
+      return;
+    }
+
+    const sanitizedCounts: Partial<Record<Lane, number>> = {};
+    if (vehicleCountsByLane && typeof vehicleCountsByLane === "object") {
+      for (const l of LANES) {
+        const val = (vehicleCountsByLane as Record<string, unknown>)[l];
+        if (typeof val === "number" && Number.isFinite(val) && val >= 0) {
+          sanitizedCounts[l] = Math.trunc(val);
+        }
+      }
+    }
+
+    let sanitizedList: DetectedAmbulanceInput[] | undefined;
+    if (Array.isArray(detectedAmbulances)) {
+      sanitizedList = [];
+      for (const item of detectedAmbulances) {
+        if (!item || typeof item !== "object") continue;
+        const itemObj = item as Record<string, unknown>;
+        if (
+          itemObj.lane !== null &&
+          itemObj.lane !== undefined &&
+          !isValidLane(itemObj.lane)
+        ) {
+          res.status(400).json({ error: "Invalid lane in detectedAmbulances" });
+          return;
+        }
+        sanitizedList.push({
+          lane: isValidLane(itemObj.lane) ? itemObj.lane : null,
+          confidence:
+            typeof itemObj.confidence === "number" &&
+            Number.isFinite(itemObj.confidence)
+              ? itemObj.confidence
+              : 0,
+          normalizedBbox: sanitizeNormalizedBbox(itemObj.normalizedBbox),
+          bboxAreaRatio:
+            typeof itemObj.bboxAreaRatio === "number" &&
+            Number.isFinite(itemObj.bboxAreaRatio)
+              ? itemObj.bboxAreaRatio
+              : null,
+          estimatedArrivalSec:
+            typeof itemObj.estimatedArrivalSec === "number" &&
+            Number.isFinite(itemObj.estimatedArrivalSec)
+              ? itemObj.estimatedArrivalSec
+              : null,
+          directionUncertain: Boolean(itemObj.directionUncertain),
+        });
+      }
+    }
+
+    emergencyManager.ingestVisionDetection({
+      cameraConnected:
+        typeof cameraConnected === "boolean" ? cameraConnected : true,
+      cameraError: typeof cameraError === "string" ? cameraError : null,
+      ambulanceDetected,
+      lane: isValidLane(lane) ? lane : null,
+      confidence:
+        typeof confidence === "number" && Number.isFinite(confidence)
+          ? confidence
+          : 0,
+      normalizedBbox: sanitizeNormalizedBbox(normalizedBbox),
+      bboxAreaRatio:
+        typeof bboxAreaRatio === "number" && Number.isFinite(bboxAreaRatio)
+          ? bboxAreaRatio
+          : null,
+      estimatedArrivalSec:
+        typeof estimatedArrivalSec === "number" &&
+        Number.isFinite(estimatedArrivalSec)
+          ? estimatedArrivalSec
+          : null,
+      detectedAmbulances: sanitizedList,
+      directionUncertain: Boolean(directionUncertain),
+      vehicleCountsByLane: sanitizedCounts,
+      timestamp: typeof timestamp === "number" ? timestamp : undefined,
+    });
+
+    res.json(emergencyManager.getStatus());
+  }
+);
+
+app.post(
+  "/api/detection/audio",
+  requireApiAuth,
+  (req: Request, res: Response) => {
+    const {
+      microphoneConnected,
+      microphoneError,
+      sirenDetected,
+      confidence,
+      pattern,
+      dominantFreqHz,
+      noiseFloorDb,
+      localizedLane,
+      timestamp,
+    } = req.body ?? {};
+
+    if (typeof sirenDetected !== "boolean") {
+      res.status(400).json({ error: "sirenDetected boolean is required" });
+      return;
+    }
+
+    if (
+      localizedLane !== null &&
+      localizedLane !== undefined &&
+      !isValidLane(localizedLane)
+    ) {
+      res.status(400).json({ error: "Invalid localizedLane" });
+      return;
+    }
+
+    emergencyManager.ingestAudioDetection({
+      microphoneConnected:
+        typeof microphoneConnected === "boolean" ? microphoneConnected : true,
+      microphoneError: typeof microphoneError === "string" ? microphoneError : null,
+      sirenDetected,
+      confidence: typeof confidence === "number" && Number.isFinite(confidence) ? confidence : 0,
+      pattern: typeof pattern === "string" ? pattern : undefined,
+      dominantFreqHz:
+        typeof dominantFreqHz === "number" && Number.isFinite(dominantFreqHz)
+          ? dominantFreqHz
+          : undefined,
+      noiseFloorDb:
+        typeof noiseFloorDb === "number" && Number.isFinite(noiseFloorDb)
+          ? noiseFloorDb
+          : undefined,
+      localizedLane: isValidLane(localizedLane) ? localizedLane : null,
+      timestamp: typeof timestamp === "number" ? timestamp : undefined,
+    });
+
+    res.json(emergencyManager.getStatus());
+  }
+);
+
+app.post(
+  "/api/detection/config",
+  requireApiAuth,
+  (req: Request, res: Response) => {
+    const {
+      verificationWindowMs,
+      clearanceDurationMs,
+      transitionAllRedMs,
+      etaTieToleranceSec,
+      tieBreakerRule,
+      directionPriorityOrder,
+      minVisionConfidence,
+      minAudioConfidence,
+    } = req.body ?? {};
+
+    if (tieBreakerRule !== undefined && !isValidTieBreakerRule(tieBreakerRule)) {
+      res.status(400).json({ error: "Invalid tieBreakerRule" });
+      return;
+    }
+
+    const validDirectionOrder =
+      Array.isArray(directionPriorityOrder) &&
+      directionPriorityOrder.length === 4 &&
+      LANES.every((l) => directionPriorityOrder.includes(l))
+        ? (directionPriorityOrder as Lane[])
+        : undefined;
+
+    const updated = emergencyManager.updateConfig({
+      verificationWindowMs:
+        typeof verificationWindowMs === "number"
+          ? verificationWindowMs
+          : undefined,
+      clearanceDurationMs:
+        typeof clearanceDurationMs === "number"
+          ? clearanceDurationMs
+          : undefined,
+      transitionAllRedMs:
+        typeof transitionAllRedMs === "number" ? transitionAllRedMs : undefined,
+      etaTieToleranceSec:
+        typeof etaTieToleranceSec === "number" ? etaTieToleranceSec : undefined,
+      tieBreakerRule: isValidTieBreakerRule(tieBreakerRule)
+        ? tieBreakerRule
+        : undefined,
+      directionPriorityOrder: validDirectionOrder,
+      minVisionConfidence:
+        typeof minVisionConfidence === "number"
+          ? minVisionConfidence
+          : undefined,
+      minAudioConfidence:
+        typeof minAudioConfidence === "number" ? minAudioConfidence : undefined,
+    });
+
+    res.json({ config: updated, status: emergencyManager.getStatus() });
+  }
+);
+
 // Protected Operational APIs (preserving exact endpoints and contracts)
 app.post(
   "/api/traffic/count",
@@ -597,75 +860,32 @@ app.post(
       return;
     }
 
-    const intCount = Math.trunc(count);
-    trafficCounts[lane] = intCount;
-
-    const density = getDensity(intCount);
-    if (!emergencyActive) {
-      if (density === "LOW") {
-        laneDurations[lane] = MIN_GREEN_TIME;
-      } else if (density === "MEDIUM") {
-        laneDurations[lane] = NORMAL_GREEN_TIME;
-      } else {
-        laneDurations[lane] = MAX_GREEN_TIME;
-      }
-    }
-
-    res.json({
-      lane,
-      vehicle_count: intCount,
-      traffic_density: density,
-      green_duration: laneDurations[lane],
-    });
+    const result = emergencyManager.updateVehicleCount(lane, count);
+    res.json(result);
   }
 );
 
 app.get("/api/status", requireApiAuth, (_req: Request, res: Response) => {
-  let currentLane: Lane;
-  let remaining: number;
+  res.json(emergencyManager.getStatus());
+});
 
-  if (emergencyActive && emergencyLane !== null) {
-    currentLane = emergencyLane;
-    remaining = 0;
-  } else {
-    const signal = getNormalSignal();
-    currentLane = signal.lane;
-    remaining = signal.remaining;
-  }
-
-  const laneSignals: Record<Lane, "GREEN" | "RED"> = {
-    North: currentLane === "North" ? "GREEN" : "RED",
-    South: currentLane === "South" ? "GREEN" : "RED",
-    East: currentLane === "East" ? "GREEN" : "RED",
-    West: currentLane === "West" ? "GREEN" : "RED",
-  };
-
-  const trafficDensity: Record<Lane, DensityLevel> = {
-    North: getDensity(trafficCounts.North),
-    South: getDensity(trafficCounts.South),
-    East: getDensity(trafficCounts.East),
-    West: getDensity(trafficCounts.West),
-  };
-
-  res.json({
-    system: "Online",
-    ambulance_detected: emergencyActive,
-    emergency_active: emergencyActive,
-    traffic_signal: "GREEN",
-    current_lane: currentLane,
-    remaining_time: remaining,
-    lane_signals: laneSignals,
-    traffic_counts: trafficCounts,
-    traffic_density: trafficDensity,
-    lane_durations: laneDurations,
-  });
+app.get("/api/health", requireApiAuth, (_req: Request, res: Response) => {
+  setNoCacheHeaders(res);
+  res.json(
+    buildBackendHealthReport({
+      emergencyManager,
+      authStore,
+      ambulanceModel,
+      ambulanceModelError,
+    })
+  );
 });
 
 app.get(
   "/api/emergency/history",
   requireApiAuth,
   (_req: Request, res: Response) => {
-    res.json({ events: [...emergencyEvents].reverse() });
+    res.json({ events: emergencyManager.getEvents() });
   }
 );
 
@@ -673,18 +893,20 @@ app.get(
   "/api/emergency/download",
   requireApiAuth,
   (_req: Request, res: Response) => {
-    if (emergencyEvents.length === 0) {
+    const events: EmergencyEvent[] = emergencyManager.getRawEvents();
+    if (events.length === 0) {
       res.status(404).json({ message: "No emergency records available" });
       return;
     }
 
-    const header = "event,date_time,ambulance_lane,previous_signal_lane";
-    const rows = emergencyEvents.map((ev) =>
+    const header = "event,date_time,ambulance_lane,previous_signal_lane,trigger_source";
+    const rows = events.map((ev) =>
       [
         ev.event,
         ev.date_time,
         ev.ambulance_lane,
         ev.previous_signal_lane,
+        ev.trigger_source ?? "MANUAL_OVERRIDE",
       ].join(",")
     );
     const csvContent = [header, ...rows].join("\n") + "\n";
@@ -709,36 +931,19 @@ app.post(
       return;
     }
 
-    if (emergencyActive) {
-      res.json({ message: "An emergency is already active" });
+    const result = emergencyManager.startManualEmergency(lane);
+    if (result.alreadyActive) {
+      res.json({ message: result.message });
       return;
     }
 
-    const { lane: currentLane, remaining } = getNormalSignal();
-
-    savedSignalState = {
-      lane: currentLane,
-      remaining,
-    };
-
-    pausedLane = currentLane;
-    pausedRemaining = remaining;
-
-    emergencyLane = lane;
-    emergencyActive = true;
-
-    logEmergency({
-      event: "EMERGENCY_STARTED",
-      date_time: formatDateTime(new Date()),
-      ambulance_lane: emergencyLane,
-      previous_signal_lane: currentLane,
-    });
-
     res.json({
-      message: "Emergency priority activated",
-      priority_lane: emergencyLane,
-      signal: "GREEN",
-      saved_signal: savedSignalState,
+      message: result.message,
+      queued: result.queued ?? false,
+      priority_lane: result.priority_lane,
+      signal: result.signal,
+      saved_signal: result.saved_signal,
+      status: emergencyManager.getStatus(),
     });
   }
 );
@@ -746,33 +951,44 @@ app.post(
 app.post(
   "/api/emergency/stop",
   requireApiAuth,
-  (_req: Request, res: Response) => {
-    if (!emergencyActive || savedSignalState === null || emergencyLane === null) {
-      res.json({ message: "No emergency is active" });
+  (req: Request, res: Response) => {
+    const clearAll =
+      req.body && typeof req.body.clearAll === "boolean"
+        ? req.body.clearAll
+        : true;
+    const result = emergencyManager.stopManualEmergency(
+      Date.now(),
+      performance.now(),
+      clearAll
+    );
+    if (result.notActive) {
+      res.json({ message: result.message });
       return;
     }
 
-    const savedLane = savedSignalState.lane;
-    const savedRemaining = savedSignalState.remaining;
-
-    logEmergency({
-      event: "EMERGENCY_STOPPED",
-      date_time: formatDateTime(new Date()),
-      ambulance_lane: emergencyLane,
-      previous_signal_lane: savedLane,
-    });
-
-    emergencyActive = false;
-    emergencyLane = null;
-    savedSignalState = null;
-    pausedLane = null;
-    pausedRemaining = 0;
-    resumeStartTimeMs = null;
-
     res.json({
-      message: "Normal traffic signals restored",
-      restored_lane: savedLane,
-      remaining_time: savedRemaining,
+      message: result.message,
+      restored_lane: result.restored_lane,
+      remaining_time: result.remaining_time,
+    });
+  }
+);
+
+app.post(
+  "/api/emergency/select-lane",
+  requireApiAuth,
+  (req: Request, res: Response) => {
+    const { lane } = req.body ?? {};
+
+    if (!isValidLane(lane)) {
+      res.status(400).json({ error: "Invalid lane" });
+      return;
+    }
+
+    const result = emergencyManager.selectEmergencyLaneByOperator(lane);
+    res.json({
+      ...result,
+      status: emergencyManager.getStatus(),
     });
   }
 );

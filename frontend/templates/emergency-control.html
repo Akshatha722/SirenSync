@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | Emergency Control</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=4">
+    <link rel="stylesheet" href="/static/css/style.css?v=8">
 </head>
 
 <body data-page="emergency-control">
@@ -23,29 +23,35 @@
             </div>
         </div>
 
-        <div class="nav-heading">MAIN MENU</div>
+        <div class="sidebar-menu-scroll">
+            <div class="nav-heading">MAIN MENU</div>
 
-        <nav class="sidebar-nav">
-            <a href="/dashboard" class="nav-item">
-                <span>▦</span> Overview
-            </a>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item">
+                    <span>▦</span> Overview
+                </a>
 
-            <a href="/dashboard/live-traffic" class="nav-item">
-                <span>🚦</span> Live Traffic
-            </a>
+                <a href="/dashboard/live-traffic" class="nav-item">
+                    <span>🚦</span> Live Traffic
+                </a>
 
-            <a href="/dashboard/emergency-control" class="nav-item active">
-                <span>🚑</span> Emergency Control
-            </a>
+                <a href="/dashboard/emergency-control" class="nav-item active">
+                    <span>🚑</span> Emergency Control
+                </a>
 
-            <a href="/dashboard/traffic-analytics" class="nav-item">
-                <span>▥</span> Traffic Analytics
-            </a>
+                <a href="/dashboard/traffic-analytics" class="nav-item">
+                    <span>▥</span> Traffic Analytics
+                </a>
 
-            <a href="/dashboard/emergency-history" class="nav-item">
-                <span>◷</span> Emergency History
-            </a>
-        </nav>
+                <a href="/dashboard/emergency-history" class="nav-item">
+                    <span>◷</span> Emergency History
+                </a>
+
+                <a href="/dashboard/system-health" class="nav-item">
+                    <span>🩺</span> System Health
+                </a>
+            </nav>
+        </div>
 
         <div class="sidebar-bottom">
             <div class="sidebar-status">
@@ -74,7 +80,23 @@
             </div>
 
             <div class="topbar-right">
-                <div class="operator-chip" id="operatorChip">Operator</div>
+                <div class="profile-menu" id="profileMenu">
+                    <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
+                        <span class="profile-avatar" id="operatorAvatar">OP</span>
+                        <span class="profile-trigger-name" id="operatorChip">Operator</span>
+                        <span class="profile-caret">▾</span>
+                    </button>
+                    <div class="profile-dropdown" id="profileDropdown" role="menu">
+                        <div class="profile-dropdown-header">
+                            <strong id="dropdownOperatorName">Operator</strong>
+                            <small id="dropdownOperatorEmail">Authenticated session</small>
+                        </div>
+                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">👤 My Profile</a>
+                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">🪪 Account Information</a>
+                        <div class="profile-dropdown-divider"></div>
+                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">⎋ Logout</button>
+                    </div>
+                </div>
                 <div class="connection-status">
                     <span class="status-dot"></span>
                     SYSTEM ONLINE
@@ -96,6 +118,23 @@
             <!-- EMERGENCY ALERT -->
             <div id="emergencyAlert" style="display:none;">
                 🚨 AMBULANCE DETECTED! EMERGENCY PRIORITY ACTIVE
+            </div>
+
+            <!-- NORMAL TRAFFIC RESTORED BANNER -->
+            <div id="restorationBanner" class="status-banner"></div>
+
+            <!-- OPERATOR LANE SELECTION PROMPT FOR UNLOCALIZED SIREN -->
+            <div id="operatorLanePrompt" class="operator-lane-prompt">
+                <div>
+                    <strong>Operator Lane Selection Required</strong>
+                    <span>Siren detected without directional audio lock or camera confirmation. Choose the approaching lane:</span>
+                </div>
+                <div class="operator-lane-actions">
+                    <button type="button" class="lane-select-btn" onclick="selectEmergencyLane('North')">North GREEN</button>
+                    <button type="button" class="lane-select-btn" onclick="selectEmergencyLane('South')">South GREEN</button>
+                    <button type="button" class="lane-select-btn" onclick="selectEmergencyLane('East')">East GREEN</button>
+                    <button type="button" class="lane-select-btn" onclick="selectEmergencyLane('West')">West GREEN</button>
+                </div>
             </div>
 
             <!-- STATUS CARDS -->
@@ -138,6 +177,64 @@
                 </div>
 
             </div>
+
+            <!-- 7 LIVE SENSOR & VERIFICATION INDICATORS -->
+            <div class="sensor-strip">
+                <div class="sensor-chip">
+                    <span>Camera</span>
+                    <strong id="sensorCameraStatus" class="sensor-val offline">Disconnected</strong>
+                </div>
+                <div class="sensor-chip">
+                    <span>Microphone</span>
+                    <strong id="sensorMicStatus" class="sensor-val offline">Disconnected</strong>
+                </div>
+                <div class="sensor-chip">
+                    <span>Ambulance</span>
+                    <strong id="sensorAmbulanceStatus" class="sensor-val">Not Detected</strong>
+                </div>
+                <div class="sensor-chip">
+                    <span>Siren</span>
+                    <strong id="sensorSirenStatus" class="sensor-val">Not Detected</strong>
+                </div>
+                <div class="sensor-chip">
+                    <span>Emergency</span>
+                    <strong id="sensorEmergencyActive" class="sensor-val online">Inactive</strong>
+                </div>
+                <div class="sensor-chip">
+                    <span>Clearance Countdown</span>
+                    <strong id="sensorClearanceCountdown" class="sensor-val offline">Standby</strong>
+                </div>
+                <div class="sensor-chip">
+                    <span>Detected Lane</span>
+                    <strong id="sensorAmbulanceLane" class="sensor-val">None</strong>
+                </div>
+                <div class="sensor-chip">
+                    <span>Verification</span>
+                    <strong id="sensorVerificationStatus" class="sensor-val">Idle (Monitoring)</strong>
+                </div>
+                <div class="sensor-chip">
+                    <span>Green Signal Lane</span>
+                    <strong id="sensorGreenLane" class="sensor-val">North</strong>
+                </div>
+            </div>
+
+            <!-- EMERGENCY PRIORITY QUEUE -->
+            <section class="section" id="emergencyQueueSection">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">MULTI-AMBULANCE DISPATCH</span>
+                        <h2>Emergency Priority Queue</h2>
+                    </div>
+                    <span class="control-badge" id="queueCountBadge">0 EMERGENCIES</span>
+                </div>
+                <div class="queue-decision-bar" id="priorityDecisionReason">
+                    No active emergency — normal adaptive traffic cycling.
+                </div>
+                <div id="emergencyQueueList" class="queue-cards"></div>
+            </section>
+
+            <!-- LIVE AI SENSOR HUB -->
+            <div id="aiSensorHubMount"></div>
 
             <!-- EMERGENCY CONTROL FORM -->
             <section class="section">
@@ -210,7 +307,10 @@
 
 </div>
 
-<script src="/static/js/dashboard.js?v=4"></script>
+<script src="/vendor/tf.min.js"></script>
+<script src="/vendor/coco-ssd.min.js"></script>
+<script src="/static/js/ai-sensors.js?v=3"></script>
+<script src="/static/js/dashboard.js?v=8"></script>
 
 </body>
 </html>

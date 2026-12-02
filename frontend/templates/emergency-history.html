@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | Emergency History</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=4">
+    <link rel="stylesheet" href="/static/css/style.css?v=8">
 </head>
 
 <body data-page="emergency-history">
@@ -23,29 +23,35 @@
             </div>
         </div>
 
-        <div class="nav-heading">MAIN MENU</div>
+        <div class="sidebar-menu-scroll">
+            <div class="nav-heading">MAIN MENU</div>
 
-        <nav class="sidebar-nav">
-            <a href="/dashboard" class="nav-item">
-                <span>▦</span> Overview
-            </a>
+            <nav class="sidebar-nav">
+                <a href="/dashboard" class="nav-item">
+                    <span>▦</span> Overview
+                </a>
 
-            <a href="/dashboard/live-traffic" class="nav-item">
-                <span>🚦</span> Live Traffic
-            </a>
+                <a href="/dashboard/live-traffic" class="nav-item">
+                    <span>🚦</span> Live Traffic
+                </a>
 
-            <a href="/dashboard/emergency-control" class="nav-item">
-                <span>🚑</span> Emergency Control
-            </a>
+                <a href="/dashboard/emergency-control" class="nav-item">
+                    <span>🚑</span> Emergency Control
+                </a>
 
-            <a href="/dashboard/traffic-analytics" class="nav-item">
-                <span>▥</span> Traffic Analytics
-            </a>
+                <a href="/dashboard/traffic-analytics" class="nav-item">
+                    <span>▥</span> Traffic Analytics
+                </a>
 
-            <a href="/dashboard/emergency-history" class="nav-item active">
-                <span>◷</span> Emergency History
-            </a>
-        </nav>
+                <a href="/dashboard/emergency-history" class="nav-item active">
+                    <span>◷</span> Emergency History
+                </a>
+
+                <a href="/dashboard/system-health" class="nav-item">
+                    <span>🩺</span> System Health
+                </a>
+            </nav>
+        </div>
 
         <div class="sidebar-bottom">
             <div class="sidebar-status">
@@ -74,7 +80,23 @@
             </div>
 
             <div class="topbar-right">
-                <div class="operator-chip" id="operatorChip">Operator</div>
+                <div class="profile-menu" id="profileMenu">
+                    <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
+                        <span class="profile-avatar" id="operatorAvatar">OP</span>
+                        <span class="profile-trigger-name" id="operatorChip">Operator</span>
+                        <span class="profile-caret">▾</span>
+                    </button>
+                    <div class="profile-dropdown" id="profileDropdown" role="menu">
+                        <div class="profile-dropdown-header">
+                            <strong id="dropdownOperatorName">Operator</strong>
+                            <small id="dropdownOperatorEmail">Authenticated session</small>
+                        </div>
+                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">👤 My Profile</a>
+                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">🪪 Account Information</a>
+                        <div class="profile-dropdown-divider"></div>
+                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">⎋ Logout</button>
+                    </div>
+                </div>
                 <div class="connection-status">
                     <span class="status-dot"></span>
                     SYSTEM ONLINE
@@ -149,7 +171,7 @@
 
 </div>
 
-<script src="/static/js/dashboard.js?v=4"></script>
+<script src="/static/js/dashboard.js?v=8"></script>
 
 </body>
 </html>
