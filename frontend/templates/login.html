@@ -5,16 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | Operator Login</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=7">
+    <link rel="stylesheet" href="/static/css/style.css?v=9">
 </head>
 
 <body class="auth-page">
 
     <div class="auth-card">
         <div class="auth-brand">
-            <div class="brand-icon">🚑</div>
+            <div class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2L16 8"/>
+                    <path d="M7 14a5 5 0 0 1 10 0v5H7z"/><path d="M4 19h16"/>
+                </svg>
+            </div>
             <div>
-                <h2>SirenSync</h2>
+                <h2>Siren<span>Sync</span></h2>
                 <span>TRAFFIC INTELLIGENCE</span>
             </div>
         </div>
@@ -32,10 +37,15 @@
 
             <div class="auth-field">
                 <label for="loginPassword">PASSWORD</label>
-                <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                <div class="password-input-wrap">
+                    <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                    <button type="button" class="password-toggle" id="toggleLoginPassword" aria-label="Show password" aria-pressed="false">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
 
-            <button type="submit" class="auth-submit" id="loginSubmit">SIGN IN TO COMMAND CENTER</button>
+            <button type="submit" class="auth-submit" id="loginSubmit">Sign In to Command Center</button>
         </form>
 
         <div class="auth-footer">
@@ -52,6 +62,17 @@
             if (params.get("registered") === "1") {
                 banner.className = "status-banner success";
                 banner.textContent = "Registration successful. Please sign in with your operator credentials.";
+            }
+
+            const pwInput = document.getElementById("loginPassword");
+            const pwToggle = document.getElementById("toggleLoginPassword");
+            if (pwInput && pwToggle) {
+                pwToggle.addEventListener("click", function () {
+                    const isHidden = pwInput.type === "password";
+                    pwInput.type = isHidden ? "text" : "password";
+                    pwToggle.setAttribute("aria-pressed", isHidden ? "true" : "false");
+                    pwToggle.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+                });
             }
 
             function showError(message) {
@@ -86,6 +107,7 @@
                 }
 
                 submitBtn.disabled = true;
+                submitBtn.textContent = "Signing in...";
 
                 try {
                     const res = await fetch("/api/auth/login", {
@@ -99,6 +121,7 @@
                     if (!res.ok) {
                         showError(data.error || "Invalid email or password");
                         submitBtn.disabled = false;
+                        submitBtn.textContent = "Sign In to Command Center";
                         return;
                     }
 
@@ -109,6 +132,7 @@
                     if (!verifyRes.ok) {
                         showError("Session could not be persisted in this browser context. Ensure cookies are enabled and try again.");
                         submitBtn.disabled = false;
+                        submitBtn.textContent = "Sign In to Command Center";
                         return;
                     }
 
@@ -116,6 +140,7 @@
                 } catch (err) {
                     showError("Unable to connect to authentication service.");
                     submitBtn.disabled = false;
+                    submitBtn.textContent = "Sign In to Command Center";
                 }
             });
         })();

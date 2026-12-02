@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | Live Traffic</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=8">
+    <link rel="stylesheet" href="/static/css/style.css?v=9">
 </head>
 
 <body data-page="live-traffic">
@@ -15,40 +15,61 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
 
-        <div class="brand">
-            <div class="brand-icon">🚑</div>
+        <a href="/dashboard" class="brand">
+            <div class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2L16 8"/>
+                    <path d="M7 14a5 5 0 0 1 10 0v5H7z"/><path d="M4 19h16"/>
+                </svg>
+            </div>
             <div>
-                <h2>SirenSync</h2>
+                <h2>Siren<span>Sync</span></h2>
                 <span>TRAFFIC INTELLIGENCE</span>
             </div>
-        </div>
+        </a>
 
         <div class="sidebar-menu-scroll">
             <div class="nav-heading">MAIN MENU</div>
 
-            <nav class="sidebar-nav">
-                <a href="/dashboard" class="nav-item">
-                    <span>▦</span> Overview
+            <nav class="sidebar-nav" aria-label="Command center navigation">
+                <a href="/dashboard" class="nav-item" id="nav-overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Overview
                 </a>
 
-                <a href="/dashboard/live-traffic" class="nav-item active">
-                    <span>🚦</span> Live Traffic
+                <a href="/dashboard/live-traffic" class="nav-item active" id="nav-live-traffic">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/><rect x="7" y="2" width="10" height="20" rx="3"/></svg>
+                    Live Traffic
                 </a>
 
-                <a href="/dashboard/emergency-control" class="nav-item">
-                    <span>🚑</span> Emergency Control
+                <a href="/dashboard/emergency-control" class="nav-item" id="nav-emergency-control">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Emergency Control
                 </a>
 
-                <a href="/dashboard/traffic-analytics" class="nav-item">
-                    <span>▥</span> Traffic Analytics
+                <a href="/dashboard/traffic-analytics" class="nav-item" id="nav-analytics">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Traffic Analytics
                 </a>
 
-                <a href="/dashboard/emergency-history" class="nav-item">
-                    <span>◷</span> Emergency History
+                <a href="/dashboard/emergency-history" class="nav-item" id="nav-history">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Emergency History
                 </a>
 
-                <a href="/dashboard/system-health" class="nav-item">
-                    <span>🩺</span> System Health
+                <a href="/dashboard/system-health" class="nav-item" id="nav-health">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    System Health
+                </a>
+
+                <a href="/dashboard/live-traffic#intersection-management" class="nav-item" id="nav-intersection">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 8.6L15.4 15.4"/><circle cx="18" cy="6" r="3"/><path d="M15.4 8.6L8.6 15.4"/><circle cx="6" cy="18" r="3"/></svg>
+                    Intersection Management
+                </a>
+
+                <a href="/dashboard/profile" class="nav-item" id="nav-profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Profile
                 </a>
             </nav>
         </div>
@@ -62,7 +83,10 @@
                 </div>
             </div>
 
-            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
+            <button type="button" class="logout-button" onclick="logoutOperator()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Sign Out
+            </button>
             <p>SirenSync © 2026</p>
         </div>
 
@@ -74,12 +98,30 @@
         <!-- TOP BAR -->
         <header class="topbar">
 
-            <div>
+            <div class="topbar-title-block">
                 <h3>Live Traffic</h3>
-                <p>Real-Time Four-Lane Intersection Signal & Vehicle Feed</p>
+                <div class="topbar-breadcrumb">
+                    <span>SirenSync</span>
+                    <span class="sep">/</span>
+                    <span>Live Traffic &amp; Intersection Control</span>
+                </div>
             </div>
 
             <div class="topbar-right">
+                <div class="notification-menu" id="notificationMenu">
+                    <button type="button" class="notification-trigger" id="notificationBellBtn" aria-haspopup="true" aria-expanded="false" aria-label="System notifications">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notification-count empty" id="notificationCount">0</span>
+                    </button>
+                    <div class="notification-dropdown" id="notificationDropdown" role="region" aria-label="Recent alerts">
+                        <div class="notification-dropdown-header">
+                            <strong>Live Alerts &amp; Events</strong>
+                            <a href="/dashboard/emergency-history">View all</a>
+                        </div>
+                        <div class="notification-list" id="notificationList"></div>
+                    </div>
+                </div>
+
                 <div class="profile-menu" id="profileMenu">
                     <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
                         <span class="profile-avatar" id="operatorAvatar">OP</span>
@@ -91,15 +133,25 @@
                             <strong id="dropdownOperatorName">Operator</strong>
                             <small id="dropdownOperatorEmail">Authenticated session</small>
                         </div>
-                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">👤 My Profile</a>
-                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">🪪 Account Information</a>
+                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Profile
+                        </a>
+                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+                            Account Information
+                        </a>
                         <div class="profile-dropdown-divider"></div>
-                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">⎋ Logout</button>
+                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
                     </div>
                 </div>
+
                 <div class="connection-status">
                     <span class="status-dot"></span>
-                    SYSTEM ONLINE
+                    <span id="system">Online</span>
                 </div>
             </div>
 
@@ -108,16 +160,14 @@
         <div class="page-content">
 
             <div class="welcome">
-                <div>
-                    <span class="eyebrow">LIVE MONITORING</span>
-                    <h1>Live Traffic Signal Monitoring</h1>
-                    <p>Real-time lane signals, vehicle counts, traffic density levels, and active green phase countdown.</p>
-                </div>
+                <span class="eyebrow">LIVE MONITORING</span>
+                <h1>Live Traffic Signal Monitoring</h1>
+                <p>Real-time 4-direction visual signal topology, approach vehicle counts, traffic density levels, and adaptive green-phase countdown.</p>
             </div>
 
             <!-- EMERGENCY ALERT -->
             <div id="emergencyAlert" style="display:none;">
-                🚨 AMBULANCE DETECTED! EMERGENCY PRIORITY ACTIVE
+                AMBULANCE DETECTED! EMERGENCY PRIORITY ACTIVE
             </div>
 
             <!-- NORMAL TRAFFIC RESTORED BANNER -->
@@ -137,7 +187,7 @@
                 </div>
             </div>
 
-            <!-- 7 LIVE SENSOR & VERIFICATION INDICATORS -->
+            <!-- LIVE SENSOR STRIP -->
             <div class="sensor-strip">
                 <div class="sensor-chip">
                     <span>Camera</span>
@@ -177,124 +227,167 @@
                 </div>
             </div>
 
-            <!-- EMERGENCY PRIORITY QUEUE -->
-            <section class="section" id="emergencyQueueSection">
-                <div class="section-heading">
-                    <div>
-                        <span class="eyebrow">MULTI-AMBULANCE DISPATCH</span>
-                        <h2>Emergency Priority Queue</h2>
-                    </div>
-                    <span class="control-badge" id="queueCountBadge">0 EMERGENCIES</span>
-                </div>
-                <div class="queue-decision-bar" id="priorityDecisionReason">
-                    No active emergency — normal adaptive traffic cycling.
-                </div>
-                <div id="emergencyQueueList" class="queue-cards"></div>
-            </section>
-
-            <!-- LIVE AI SENSOR HUB -->
-            <div id="aiSensorHubMount"></div>
-
-            <!-- FOUR LANES -->
+            <!-- FOUR-WAY INTERSECTION VISUALIZATION + APPROACH SIGNALS -->
             <section class="section">
-
                 <div class="section-heading">
                     <div>
-                        <span class="eyebrow">FOUR-WAY INTERSECTION</span>
-                        <h2>North, South, East & West Lanes</h2>
+                        <span class="eyebrow">FOUR-WAY INTERSECTION TOPOLOGY</span>
+                        <h2>North, South, East &amp; West Signals</h2>
                     </div>
 
                     <span class="live-badge">
                         <span class="status-dot"></span>
-                        LIVE UPDATES
+                        LIVE SIGNAL STATE
                     </span>
                 </div>
 
-                <div class="signals">
+                <div class="intersection-layout">
+                    <!-- VISUAL INTERSECTION MAP -->
+                    <div class="intersection-map-stage" aria-label="4-direction visual intersection map">
+                        <div class="road-axis-v"></div>
+                        <div class="road-axis-h"></div>
 
-                    <div class="signal">
-                        <div class="signal-heading">
-                            <span class="lane-icon">↑</span>
-                            <h4>North Lane</h4>
+                        <div class="junction-core">
+                            <span>ACTIVE GREEN</span>
+                            <strong id="junctionActiveLabel">North</strong>
                         </div>
-                        <div class="light" id="north"></div>
-                        <p id="northStatus">Waiting</p>
-                        <div class="signal-meta">
-                            <div class="signal-meta-row">
-                                <span>Vehicles</span>
-                                <strong id="northCount">0</strong>
+
+                        <div class="map-node north">
+                            <div class="map-signal-card" id="northMapCard">
+                                <div class="map-signal-dir">NORTH</div>
+                                <div class="traffic-head-3lamp" id="northMapSignal" data-state="GREEN">
+                                    <span class="lamp red"></span>
+                                    <span class="lamp yellow"></span>
+                                    <span class="lamp green"></span>
+                                </div>
+                                <span class="map-signal-state" id="northMapStatus">GREEN</span>
+                                <span class="map-amb-badge" id="northAmbBadge">AMBULANCE</span>
                             </div>
-                            <div class="signal-meta-row">
-                                <span>Density</span>
-                                <span id="northDensity" class="density-level">LOW</span>
+                        </div>
+
+                        <div class="map-node south">
+                            <div class="map-signal-card" id="southMapCard">
+                                <div class="map-signal-dir">SOUTH</div>
+                                <div class="traffic-head-3lamp" id="southMapSignal" data-state="RED">
+                                    <span class="lamp red"></span>
+                                    <span class="lamp yellow"></span>
+                                    <span class="lamp green"></span>
+                                </div>
+                                <span class="map-signal-state" id="southMapStatus">RED</span>
+                                <span class="map-amb-badge" id="southAmbBadge">AMBULANCE</span>
+                            </div>
+                        </div>
+
+                        <div class="map-node west">
+                            <div class="map-signal-card" id="westMapCard">
+                                <div class="map-signal-dir">WEST</div>
+                                <div class="traffic-head-3lamp" id="westMapSignal" data-state="RED">
+                                    <span class="lamp red"></span>
+                                    <span class="lamp yellow"></span>
+                                    <span class="lamp green"></span>
+                                </div>
+                                <span class="map-signal-state" id="westMapStatus">RED</span>
+                                <span class="map-amb-badge" id="westAmbBadge">AMBULANCE</span>
+                            </div>
+                        </div>
+
+                        <div class="map-node east">
+                            <div class="map-signal-card" id="eastMapCard">
+                                <div class="map-signal-dir">EAST</div>
+                                <div class="traffic-head-3lamp" id="eastMapSignal" data-state="RED">
+                                    <span class="lamp red"></span>
+                                    <span class="lamp yellow"></span>
+                                    <span class="lamp green"></span>
+                                </div>
+                                <span class="map-signal-state" id="eastMapStatus">RED</span>
+                                <span class="map-amb-badge" id="eastAmbBadge">AMBULANCE</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="signal">
-                        <div class="signal-heading">
-                            <span class="lane-icon">↓</span>
-                            <h4>South Lane</h4>
-                        </div>
-                        <div class="light" id="south"></div>
-                        <p id="southStatus">Waiting</p>
-                        <div class="signal-meta">
-                            <div class="signal-meta-row">
-                                <span>Vehicles</span>
-                                <strong id="southCount">0</strong>
+                    <!-- LANE SIGNAL CARDS -->
+                    <div class="signals signals-2x2">
+                        <div class="signal">
+                            <div class="signal-heading">
+                                <span class="lane-icon">↑</span>
+                                <h4>North Lane</h4>
                             </div>
-                            <div class="signal-meta-row">
-                                <span>Density</span>
-                                <span id="southDensity" class="density-level">LOW</span>
+                            <div class="light" id="north"></div>
+                            <p id="northStatus">Waiting</p>
+                            <div class="signal-meta">
+                                <div class="signal-meta-row">
+                                    <span>Vehicles</span>
+                                    <strong id="northCount">0</strong>
+                                </div>
+                                <div class="signal-meta-row">
+                                    <span>Density</span>
+                                    <span id="northDensity" class="density-level">LOW</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="signal">
+                            <div class="signal-heading">
+                                <span class="lane-icon">↓</span>
+                                <h4>South Lane</h4>
+                            </div>
+                            <div class="light" id="south"></div>
+                            <p id="southStatus">Waiting</p>
+                            <div class="signal-meta">
+                                <div class="signal-meta-row">
+                                    <span>Vehicles</span>
+                                    <strong id="southCount">0</strong>
+                                </div>
+                                <div class="signal-meta-row">
+                                    <span>Density</span>
+                                    <span id="southDensity" class="density-level">LOW</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="signal">
+                            <div class="signal-heading">
+                                <span class="lane-icon">→</span>
+                                <h4>East Lane</h4>
+                            </div>
+                            <div class="light" id="east"></div>
+                            <p id="eastStatus">Waiting</p>
+                            <div class="signal-meta">
+                                <div class="signal-meta-row">
+                                    <span>Vehicles</span>
+                                    <strong id="eastCount">0</strong>
+                                </div>
+                                <div class="signal-meta-row">
+                                    <span>Density</span>
+                                    <span id="eastDensity" class="density-level">LOW</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="signal">
+                            <div class="signal-heading">
+                                <span class="lane-icon">←</span>
+                                <h4>West Lane</h4>
+                            </div>
+                            <div class="light" id="west"></div>
+                            <p id="westStatus">Waiting</p>
+                            <div class="signal-meta">
+                                <div class="signal-meta-row">
+                                    <span>Vehicles</span>
+                                    <strong id="westCount">0</strong>
+                                </div>
+                                <div class="signal-meta-row">
+                                    <span>Density</span>
+                                    <span id="westDensity" class="density-level">LOW</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="signal">
-                        <div class="signal-heading">
-                            <span class="lane-icon">→</span>
-                            <h4>East Lane</h4>
-                        </div>
-                        <div class="light" id="east"></div>
-                        <p id="eastStatus">Waiting</p>
-                        <div class="signal-meta">
-                            <div class="signal-meta-row">
-                                <span>Vehicles</span>
-                                <strong id="eastCount">0</strong>
-                            </div>
-                            <div class="signal-meta-row">
-                                <span>Density</span>
-                                <span id="eastDensity" class="density-level">LOW</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="signal">
-                        <div class="signal-heading">
-                            <span class="lane-icon">←</span>
-                            <h4>West Lane</h4>
-                        </div>
-                        <div class="light" id="west"></div>
-                        <p id="westStatus">Waiting</p>
-                        <div class="signal-meta">
-                            <div class="signal-meta-row">
-                                <span>Vehicles</span>
-                                <strong id="westCount">0</strong>
-                            </div>
-                            <div class="signal-meta-row">
-                                <span>Density</span>
-                                <span id="westDensity" class="density-level">LOW</span>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
-
             </section>
 
             <!-- SIGNAL TIMING -->
             <section class="section">
-
                 <div class="section-heading">
                     <div>
                         <span class="eyebrow">SIGNAL TIMING</span>
@@ -313,16 +406,32 @@
                         <strong><span id="time">30</span> seconds</strong>
                     </div>
                 </div>
-
             </section>
 
-            <!-- SENSOR / VEHICLE COUNT UPDATE -->
-            <section class="section">
-
+            <!-- EMERGENCY PRIORITY QUEUE -->
+            <section class="section" id="emergencyQueueSection">
                 <div class="section-heading">
                     <div>
-                        <span class="eyebrow">TRAFFIC SENSOR FEED</span>
-                        <h2>Update Lane Vehicle Count</h2>
+                        <span class="eyebrow">MULTI-AMBULANCE DISPATCH</span>
+                        <h2>Emergency Priority Queue</h2>
+                    </div>
+                    <span class="control-badge" id="queueCountBadge">0 EMERGENCIES</span>
+                </div>
+                <div class="queue-decision-bar" id="priorityDecisionReason">
+                    No active emergency — normal adaptive traffic cycling.
+                </div>
+                <div id="emergencyQueueList" class="queue-cards"></div>
+            </section>
+
+            <!-- LIVE AI SENSOR HUB -->
+            <div id="aiSensorHubMount"></div>
+
+            <!-- INTERSECTION MANAGEMENT / VEHICLE COUNT UPDATE -->
+            <section class="section" id="intersection-management">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">INTERSECTION MANAGEMENT</span>
+                        <h2>Update Lane Vehicle Count &amp; Adaptive Timing</h2>
                     </div>
                     <span class="control-badge">ADAPTIVE TIMING API</span>
                 </div>
@@ -350,11 +459,10 @@
                     <span class="status-dot"></span>
                     <p id="trafficUpdateMessage">Connected to live /api/traffic/count and /api/status feeds.</p>
                 </div>
-
             </section>
 
             <footer>
-                <h3>🚑 SirenSync</h3>
+                <h3>SirenSync</h3>
                 <p>Intelligent Emergency Traffic Management System</p>
                 <span>© 2026 SirenSync | AI-Powered Traffic Intelligence</span>
             </footer>
@@ -367,8 +475,8 @@
 
 <script src="/vendor/tf.min.js"></script>
 <script src="/vendor/coco-ssd.min.js"></script>
-<script src="/static/js/ai-sensors.js?v=3"></script>
-<script src="/static/js/dashboard.js?v=8"></script>
+<script src="/static/js/ai-sensors.js?v=4"></script>
+<script src="/static/js/dashboard.js?v=9"></script>
 
 </body>
 </html>

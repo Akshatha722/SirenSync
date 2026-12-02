@@ -576,16 +576,117 @@
         }
     }
 
+    function initNotificationDropdown() {
+        const menu = document.getElementById("notificationMenu");
+        const trigger = document.getElementById("notificationBellBtn");
+        const dropdown = document.getElementById("notificationDropdown");
+        if (!menu || !trigger || !dropdown) return;
+
+        function setOpen(open) {
+            menu.classList.toggle("open", open);
+            dropdown.classList.toggle("open", open);
+            trigger.setAttribute("aria-expanded", open ? "true" : "false");
+        }
+
+        trigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const profileDropdown = document.getElementById("profileDropdown");
+            const profileMenu = document.getElementById("profileMenu");
+            if (profileDropdown) profileDropdown.classList.remove("open");
+            if (profileMenu) profileMenu.classList.remove("open");
+            setOpen(!dropdown.classList.contains("open"));
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!menu.contains(e.target)) setOpen(false);
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") setOpen(false);
+        });
+    }
+
+    async function refreshNotifications() {
+        const listEl = document.getElementById("notificationList");
+        const countEl = document.getElementById("notificationCount");
+        if (!listEl || !countEl) return;
+
+        try {
+            const [statusRes, histRes] = await Promise.all([
+                fetch("/api/status", { credentials: "same-origin", cache: "no-store" }),
+                fetch("/api/emergency/history", { credentials: "same-origin", cache: "no-store" }),
+            ]);
+            const status = statusRes.ok ? await statusRes.json() : null;
+            const hist = histRes.ok ? await histRes.json() : { events: [] };
+            const events = Array.isArray(hist.events) ? hist.events : [];
+
+            const items = [];
+            if (status && status.safety_alert) {
+                items.push({ title: "Intersection Safety Hold", detail: status.safety_alert, isAlert: true });
+            }
+            if (status && status.emergency_active) {
+                items.push({
+                    title: "Emergency Priority Active — " + (status.current_lane || "Pending Lane"),
+                    detail: "Adaptive cycle paused",
+                    isAlert: true,
+                });
+            }
+            events.slice(0, 3).forEach((ev) => {
+                items.push({
+                    title: (ev.event === "EMERGENCY_STARTED" ? "Emergency Activated" : "Signal Restored") + " · " + ev.ambulance_lane + " Lane",
+                    detail: ev.date_time || "—",
+                    isAlert: ev.event === "EMERGENCY_STARTED",
+                });
+            });
+
+            const activeAlert = status && (status.emergency_active || status.safety_alert);
+            countEl.textContent = String(activeAlert ? 1 : Math.min(3, events.length));
+            countEl.className = "notification-count" + (activeAlert ? " has-emergency" : items.length === 0 ? " empty" : "");
+
+            listEl.innerHTML = "";
+            if (items.length === 0) {
+                const empty = document.createElement("div");
+                empty.className = "notification-item";
+                const s = document.createElement("strong");
+                s.textContent = "All Approaches Normal";
+                const p = document.createElement("span");
+                p.textContent = "No active emergencies or recent alerts.";
+                empty.appendChild(s);
+                empty.appendChild(p);
+                listEl.appendChild(empty);
+                return;
+            }
+            items.forEach((entry) => {
+                const card = document.createElement("div");
+                card.className = "notification-item" + (entry.isAlert ? " is-alert" : "");
+                const s = document.createElement("strong");
+                s.textContent = entry.title;
+                const p = document.createElement("span");
+                p.textContent = entry.detail;
+                card.appendChild(s);
+                card.appendChild(p);
+                listEl.appendChild(card);
+            });
+        } catch {
+            // Ignore transient notification fetch failures during offline checks
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
         initProfileDropdown();
+        initNotificationDropdown();
         loadOperatorProfile();
         refreshSystemHealth({ triggerLiveProbe: true });
+        refreshNotifications();
         document
             .getElementById("btnRefreshHealth")
-            ?.addEventListener("click", () => refreshSystemHealth({ triggerLiveProbe: true }));
-        refreshTimer = setInterval(
-            () => refreshSystemHealth({ triggerLiveProbe: false }),
-            AUTO_CHECK_INTERVAL_MS
-        );
+            ?.addEventListener("click", () => {
+                refreshSystemHealth({ triggerLiveProbe: true });
+                refreshNotifications();
+            });
+        refreshTimer = setInterval(() => {
+            refreshSystemHealth({ triggerLiveProbe: false });
+            refreshNotifications();
+        }, AUTO_CHECK_INTERVAL_MS);
     });
 })();

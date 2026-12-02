@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | System Health</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=8">
+    <link rel="stylesheet" href="/static/css/style.css?v=9">
 </head>
 
 <body data-page="system-health">
@@ -15,40 +15,61 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
 
-        <div class="brand">
-            <div class="brand-icon">🚑</div>
+        <a href="/dashboard" class="brand">
+            <div class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2L16 8"/>
+                    <path d="M7 14a5 5 0 0 1 10 0v5H7z"/><path d="M4 19h16"/>
+                </svg>
+            </div>
             <div>
-                <h2>SirenSync</h2>
+                <h2>Siren<span>Sync</span></h2>
                 <span>TRAFFIC INTELLIGENCE</span>
             </div>
-        </div>
+        </a>
 
         <div class="sidebar-menu-scroll">
             <div class="nav-heading">MAIN MENU</div>
 
-            <nav class="sidebar-nav">
-                <a href="/dashboard" class="nav-item">
-                    <span>▦</span> Overview
+            <nav class="sidebar-nav" aria-label="Command center navigation">
+                <a href="/dashboard" class="nav-item" id="nav-overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Overview
                 </a>
 
-                <a href="/dashboard/live-traffic" class="nav-item">
-                    <span>🚦</span> Live Traffic
+                <a href="/dashboard/live-traffic" class="nav-item" id="nav-live-traffic">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/><rect x="7" y="2" width="10" height="20" rx="3"/></svg>
+                    Live Traffic
                 </a>
 
-                <a href="/dashboard/emergency-control" class="nav-item">
-                    <span>🚑</span> Emergency Control
+                <a href="/dashboard/emergency-control" class="nav-item" id="nav-emergency-control">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Emergency Control
                 </a>
 
-                <a href="/dashboard/traffic-analytics" class="nav-item">
-                    <span>▥</span> Traffic Analytics
+                <a href="/dashboard/traffic-analytics" class="nav-item" id="nav-analytics">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Traffic Analytics
                 </a>
 
-                <a href="/dashboard/emergency-history" class="nav-item">
-                    <span>◷</span> Emergency History
+                <a href="/dashboard/emergency-history" class="nav-item" id="nav-history">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Emergency History
                 </a>
 
-                <a href="/dashboard/system-health" class="nav-item active">
-                    <span>🩺</span> System Health
+                <a href="/dashboard/system-health" class="nav-item active" id="nav-health">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    System Health
+                </a>
+
+                <a href="/dashboard/live-traffic#intersection-management" class="nav-item" id="nav-intersection">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 8.6L15.4 15.4"/><circle cx="18" cy="6" r="3"/><path d="M15.4 8.6L8.6 15.4"/><circle cx="6" cy="18" r="3"/></svg>
+                    Intersection Management
+                </a>
+
+                <a href="/dashboard/profile" class="nav-item" id="nav-profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Profile
                 </a>
             </nav>
         </div>
@@ -62,7 +83,10 @@
                 </div>
             </div>
 
-            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
+            <button type="button" class="logout-button" onclick="logoutOperator()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Sign Out
+            </button>
             <p>SirenSync © 2026</p>
         </div>
 
@@ -74,12 +98,30 @@
         <!-- TOP BAR -->
         <header class="topbar">
 
-            <div>
+            <div class="topbar-title-block">
                 <h3>System Health Monitor</h3>
-                <p>Real-Time Hardware, AI Engine, Server &amp; Database Diagnostics</p>
+                <div class="topbar-breadcrumb">
+                    <span>SirenSync</span>
+                    <span class="sep">/</span>
+                    <span>Hardware, AI Engine, Server &amp; Database Diagnostics</span>
+                </div>
             </div>
 
             <div class="topbar-right">
+                <div class="notification-menu" id="notificationMenu">
+                    <button type="button" class="notification-trigger" id="notificationBellBtn" aria-haspopup="true" aria-expanded="false" aria-label="System notifications">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notification-count empty" id="notificationCount">0</span>
+                    </button>
+                    <div class="notification-dropdown" id="notificationDropdown" role="region" aria-label="Recent alerts">
+                        <div class="notification-dropdown-header">
+                            <strong>Live Alerts &amp; Events</strong>
+                            <a href="/dashboard/emergency-history">View all</a>
+                        </div>
+                        <div class="notification-list" id="notificationList"></div>
+                    </div>
+                </div>
+
                 <div class="profile-menu" id="profileMenu">
                     <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
                         <span class="profile-avatar" id="operatorAvatar">OP</span>
@@ -91,12 +133,22 @@
                             <strong id="dropdownOperatorName">Operator</strong>
                             <small id="dropdownOperatorEmail">Authenticated session</small>
                         </div>
-                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">👤 My Profile</a>
-                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">🪪 Account Information</a>
+                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Profile
+                        </a>
+                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+                            Account Information
+                        </a>
                         <div class="profile-dropdown-divider"></div>
-                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">⎋ Logout</button>
+                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
                     </div>
                 </div>
+
                 <div class="connection-status" id="topbarServerBadge">
                     <span class="status-dot" id="topbarServerDot"></span>
                     <span id="topbarServerText">CHECKING</span>
@@ -118,7 +170,10 @@
                         <span>Last Successful Check</span>
                         <strong id="lastSuccessfulCheck">Pending...</strong>
                     </div>
-                    <button type="button" class="start-button" id="btnRefreshHealth">⟳ Refresh Status</button>
+                    <button type="button" class="start-button" id="btnRefreshHealth">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        Refresh Status
+                    </button>
                 </div>
             </div>
 
@@ -129,7 +184,9 @@
                 <div class="card">
                     <div class="card-top">
                         <span>Total Components</span>
-                        <div class="card-icon cyan">⌘</div>
+                        <div class="card-icon cyan">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+                        </div>
                     </div>
                     <div class="value blue" id="summaryTotal">6</div>
                     <small>Monitored subsystems</small>
@@ -138,7 +195,9 @@
                 <div class="card">
                     <div class="card-top">
                         <span>Healthy</span>
-                        <div class="card-icon green-icon">✓</div>
+                        <div class="card-icon green-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
                     </div>
                     <div class="value green" id="summaryHealthy">0</div>
                     <small>Verified operational</small>
@@ -147,7 +206,9 @@
                 <div class="card">
                     <div class="card-top">
                         <span>Warnings</span>
-                        <div class="card-icon warning-icon">!</div>
+                        <div class="card-icon warning-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
                     </div>
                     <div class="value yellow" id="summaryWarnings">0</div>
                     <small>Unavailable or standby</small>
@@ -156,7 +217,9 @@
                 <div class="card">
                     <div class="card-top">
                         <span>Failed</span>
-                        <div class="card-icon red-icon">✕</div>
+                        <div class="card-icon red-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        </div>
                     </div>
                     <div class="value red" id="summaryFailed">0</div>
                     <small>Requires attention</small>
@@ -164,8 +227,10 @@
 
                 <div class="card">
                     <div class="card-top">
-                        <span>Overall System Health</span>
-                        <div class="card-icon purple">🩺</div>
+                        <span>Overall Health</span>
+                        <div class="card-icon purple">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        </div>
                     </div>
                     <div class="value" id="summaryOverall">Checking...</div>
                     <small id="summaryAutoNote">Auto-check every 5s</small>
@@ -192,7 +257,7 @@
             </section>
 
             <footer>
-                <h3>🚑 SirenSync</h3>
+                <h3>SirenSync</h3>
                 <p>Intelligent Emergency Traffic Management System</p>
                 <span>© 2026 SirenSync | AI-Powered Traffic Intelligence</span>
             </footer>
@@ -203,7 +268,7 @@
 
 </div>
 
-<script src="/static/js/system-health.js?v=2"></script>
+<script src="/static/js/system-health.js?v=3"></script>
 
 </body>
 </html>

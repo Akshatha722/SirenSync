@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | Emergency History</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=8">
+    <link rel="stylesheet" href="/static/css/style.css?v=9">
 </head>
 
 <body data-page="emergency-history">
@@ -15,40 +15,61 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
 
-        <div class="brand">
-            <div class="brand-icon">🚑</div>
+        <a href="/dashboard" class="brand">
+            <div class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2L16 8"/>
+                    <path d="M7 14a5 5 0 0 1 10 0v5H7z"/><path d="M4 19h16"/>
+                </svg>
+            </div>
             <div>
-                <h2>SirenSync</h2>
+                <h2>Siren<span>Sync</span></h2>
                 <span>TRAFFIC INTELLIGENCE</span>
             </div>
-        </div>
+        </a>
 
         <div class="sidebar-menu-scroll">
             <div class="nav-heading">MAIN MENU</div>
 
-            <nav class="sidebar-nav">
-                <a href="/dashboard" class="nav-item">
-                    <span>▦</span> Overview
+            <nav class="sidebar-nav" aria-label="Command center navigation">
+                <a href="/dashboard" class="nav-item" id="nav-overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Overview
                 </a>
 
-                <a href="/dashboard/live-traffic" class="nav-item">
-                    <span>🚦</span> Live Traffic
+                <a href="/dashboard/live-traffic" class="nav-item" id="nav-live-traffic">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/><rect x="7" y="2" width="10" height="20" rx="3"/></svg>
+                    Live Traffic
                 </a>
 
-                <a href="/dashboard/emergency-control" class="nav-item">
-                    <span>🚑</span> Emergency Control
+                <a href="/dashboard/emergency-control" class="nav-item" id="nav-emergency-control">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Emergency Control
                 </a>
 
-                <a href="/dashboard/traffic-analytics" class="nav-item">
-                    <span>▥</span> Traffic Analytics
+                <a href="/dashboard/traffic-analytics" class="nav-item" id="nav-analytics">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Traffic Analytics
                 </a>
 
-                <a href="/dashboard/emergency-history" class="nav-item active">
-                    <span>◷</span> Emergency History
+                <a href="/dashboard/emergency-history" class="nav-item active" id="nav-history">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Emergency History
                 </a>
 
-                <a href="/dashboard/system-health" class="nav-item">
-                    <span>🩺</span> System Health
+                <a href="/dashboard/system-health" class="nav-item" id="nav-health">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    System Health
+                </a>
+
+                <a href="/dashboard/live-traffic#intersection-management" class="nav-item" id="nav-intersection">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 8.6L15.4 15.4"/><circle cx="18" cy="6" r="3"/><path d="M15.4 8.6L8.6 15.4"/><circle cx="6" cy="18" r="3"/></svg>
+                    Intersection Management
+                </a>
+
+                <a href="/dashboard/profile" class="nav-item" id="nav-profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Profile
                 </a>
             </nav>
         </div>
@@ -62,7 +83,10 @@
                 </div>
             </div>
 
-            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
+            <button type="button" class="logout-button" onclick="logoutOperator()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Sign Out
+            </button>
             <p>SirenSync © 2026</p>
         </div>
 
@@ -74,12 +98,30 @@
         <!-- TOP BAR -->
         <header class="topbar">
 
-            <div>
+            <div class="topbar-title-block">
                 <h3>Emergency History</h3>
-                <p>Emergency Priority Audit Log & CSV Export</p>
+                <div class="topbar-breadcrumb">
+                    <span>SirenSync</span>
+                    <span class="sep">/</span>
+                    <span>Emergency Priority Audit Log</span>
+                </div>
             </div>
 
             <div class="topbar-right">
+                <div class="notification-menu" id="notificationMenu">
+                    <button type="button" class="notification-trigger" id="notificationBellBtn" aria-haspopup="true" aria-expanded="false" aria-label="System notifications">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notification-count empty" id="notificationCount">0</span>
+                    </button>
+                    <div class="notification-dropdown" id="notificationDropdown" role="region" aria-label="Recent alerts">
+                        <div class="notification-dropdown-header">
+                            <strong>Live Alerts &amp; Events</strong>
+                            <a href="/dashboard/emergency-history">View all</a>
+                        </div>
+                        <div class="notification-list" id="notificationList"></div>
+                    </div>
+                </div>
+
                 <div class="profile-menu" id="profileMenu">
                     <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
                         <span class="profile-avatar" id="operatorAvatar">OP</span>
@@ -91,15 +133,25 @@
                             <strong id="dropdownOperatorName">Operator</strong>
                             <small id="dropdownOperatorEmail">Authenticated session</small>
                         </div>
-                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">👤 My Profile</a>
-                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">🪪 Account Information</a>
+                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Profile
+                        </a>
+                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+                            Account Information
+                        </a>
                         <div class="profile-dropdown-divider"></div>
-                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">⎋ Logout</button>
+                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
                     </div>
                 </div>
+
                 <div class="connection-status">
                     <span class="status-dot"></span>
-                    SYSTEM ONLINE
+                    <span id="system">Online</span>
                 </div>
             </div>
 
@@ -108,11 +160,9 @@
         <div class="page-content">
 
             <div class="welcome">
-                <div>
-                    <span class="eyebrow">SYSTEM RECORDS</span>
-                    <h1>Emergency Event History</h1>
-                    <p>Review all emergency priority activations, signal restorations, timestamps, and export CSV reports.</p>
-                </div>
+                <span class="eyebrow">SYSTEM RECORDS</span>
+                <h1>Emergency Event History</h1>
+                <p>Search and filter logged emergency activations, signal restorations, priority durations, and export official CSV audit reports.</p>
             </div>
 
             <!-- EMERGENCY HISTORY TABLE -->
@@ -125,42 +175,80 @@
                     </div>
 
                     <div class="section-actions">
-                        <span class="control-badge">EVENT LOGS</span>
+                        <span class="control-badge" id="historyFilteredCount">0 RECORDS</span>
                         <button type="button" class="download-button" onclick="downloadEmergencyReport()">
-                            ⬇ Download CSV Report
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Download CSV Report
                         </button>
                     </div>
                 </div>
 
                 <div id="historyBanner" class="status-banner"></div>
 
+                <!-- SEARCH & FILTERS -->
+                <div class="history-filters" aria-label="Filter emergency events">
+                    <div class="filter-field">
+                        <label for="historySearch">Search Logs</label>
+                        <input id="historySearch" type="text" placeholder="Search ID, direction, or status...">
+                    </div>
+                    <div class="filter-field">
+                        <label for="historyDateFrom">From Date</label>
+                        <input id="historyDateFrom" type="date">
+                    </div>
+                    <div class="filter-field">
+                        <label for="historyDateTo">To Date</label>
+                        <input id="historyDateTo" type="date">
+                    </div>
+                    <div class="filter-field">
+                        <label for="historyLaneFilter">Direction</label>
+                        <select id="historyLaneFilter">
+                            <option value="">All Directions</option>
+                            <option value="North">North</option>
+                            <option value="South">South</option>
+                            <option value="East">East</option>
+                            <option value="West">West</option>
+                        </select>
+                    </div>
+                    <div class="filter-field">
+                        <label for="historySourceFilter">Detection Source</label>
+                        <select id="historySourceFilter">
+                            <option value="">All Sources</option>
+                            <option value="DUAL_AI_DETECTION">Camera + Siren</option>
+                            <option value="VISION_ONLY">Camera Vision</option>
+                            <option value="SIREN_ONLY">Siren Audio</option>
+                            <option value="MANUAL_OVERRIDE">Manual Override</option>
+                        </select>
+                    </div>
+                    <button type="button" class="secondary-button" id="btnClearHistoryFilters">Reset</button>
+                </div>
+
                 <div class="table-wrapper">
-
                     <table>
-
                         <thead>
                             <tr>
-                                <th>Event</th>
-                                <th>Date & Time</th>
-                                <th>Ambulance Lane</th>
-                                <th>Previous Signal Lane</th>
+                                <th>Event ID</th>
+                                <th>Date &amp; Time</th>
+                                <th>Detection Source</th>
+                                <th>Direction</th>
+                                <th>Emergency Status</th>
+                                <th>Signal Priority Details</th>
+                                <th>Duration</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
                         <tbody id="historyTable">
                             <tr>
-                                <td colspan="4">Loading emergency history...</td>
+                                <td colspan="8">Loading emergency history...</td>
                             </tr>
                         </tbody>
-
                     </table>
-
                 </div>
 
             </section>
 
             <footer>
-                <h3>🚑 SirenSync</h3>
+                <h3>SirenSync</h3>
                 <p>Intelligent Emergency Traffic Management System</p>
                 <span>© 2026 SirenSync | AI-Powered Traffic Intelligence</span>
             </footer>
@@ -171,7 +259,51 @@
 
 </div>
 
-<script src="/static/js/dashboard.js?v=8"></script>
+<!-- EVENT DETAIL MODAL -->
+<div class="modal-backdrop" id="eventDetailModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+        <div class="modal-header">
+            <h3 id="modalTitle">Emergency Event Details</h3>
+            <button type="button" class="modal-close" id="closeEventModalBtn" aria-label="Close modal">✕</button>
+        </div>
+        <div class="modal-body-grid">
+            <div class="modal-field">
+                <span>Event ID</span>
+                <strong id="modalEventId" class="mono">—</strong>
+            </div>
+            <div class="modal-field">
+                <span>Date &amp; Time</span>
+                <strong id="modalDateTime" class="mono">—</strong>
+            </div>
+            <div class="modal-field">
+                <span>Detection Source</span>
+                <strong id="modalSource">—</strong>
+            </div>
+            <div class="modal-field">
+                <span>Approach Direction</span>
+                <strong id="modalDirection">—</strong>
+            </div>
+            <div class="modal-field">
+                <span>Emergency Status</span>
+                <strong id="modalStatus">—</strong>
+            </div>
+            <div class="modal-field">
+                <span>Previous Active Lane</span>
+                <strong id="modalPrevLane">—</strong>
+            </div>
+            <div class="modal-field" style="grid-column: 1 / -1;">
+                <span>Signal Priority Details</span>
+                <strong id="modalPriorityDetails">—</strong>
+            </div>
+            <div class="modal-field" style="grid-column: 1 / -1;">
+                <span>Clearance / Priority Duration</span>
+                <strong id="modalDuration" class="mono">—</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/dashboard.js?v=9"></script>
 
 </body>
 </html>

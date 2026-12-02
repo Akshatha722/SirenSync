@@ -5,16 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | Operator Registration</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=7">
+    <link rel="stylesheet" href="/static/css/style.css?v=9">
 </head>
 
 <body class="auth-page">
 
     <div class="auth-card">
         <div class="auth-brand">
-            <div class="brand-icon">🚑</div>
+            <div class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2L16 8"/>
+                    <path d="M7 14a5 5 0 0 1 10 0v5H7z"/><path d="M4 19h16"/>
+                </svg>
+            </div>
             <div>
-                <h2>SirenSync</h2>
+                <h2>Siren<span>Sync</span></h2>
                 <span>TRAFFIC INTELLIGENCE</span>
             </div>
         </div>
@@ -42,15 +47,25 @@
 
             <div class="auth-field">
                 <label for="regPassword">PASSWORD (MIN 8 CHARACTERS)</label>
-                <input id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="Create a strong password" minlength="8" required>
+                <div class="password-input-wrap">
+                    <input id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="Create a strong password" minlength="8" required>
+                    <button type="button" class="password-toggle" id="toggleRegPassword" aria-label="Show password" aria-pressed="false">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
 
             <div class="auth-field">
                 <label for="regConfirm">CONFIRM PASSWORD</label>
-                <input id="regConfirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="8" required>
+                <div class="password-input-wrap">
+                    <input id="regConfirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="8" required>
+                    <button type="button" class="password-toggle" id="toggleRegConfirm" aria-label="Show confirm password" aria-pressed="false">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                </div>
             </div>
 
-            <button type="submit" class="auth-submit" id="registerSubmit">CREATE OPERATOR ACCOUNT</button>
+            <button type="submit" class="auth-submit" id="registerSubmit">Create Operator Account</button>
         </form>
 
         <div class="auth-footer">
@@ -62,6 +77,19 @@
     <script>
         (function () {
             const banner = document.getElementById("registerBanner");
+
+            function bindPasswordToggle(inputId, btnId) {
+                const input = document.getElementById(inputId);
+                const btn = document.getElementById(btnId);
+                if (!input || !btn) return;
+                btn.addEventListener("click", function () {
+                    const isHidden = input.type === "password";
+                    input.type = isHidden ? "text" : "password";
+                    btn.setAttribute("aria-pressed", isHidden ? "true" : "false");
+                });
+            }
+            bindPasswordToggle("regPassword", "toggleRegPassword");
+            bindPasswordToggle("regConfirm", "toggleRegConfirm");
 
             document.getElementById("registerForm").addEventListener("submit", async function (e) {
                 e.preventDefault();
@@ -82,6 +110,7 @@
                 }
 
                 submitBtn.disabled = true;
+                submitBtn.textContent = "Creating account...";
 
                 try {
                     const res = await fetch("/api/auth/register", {
@@ -101,6 +130,7 @@
                         banner.className = "status-banner error";
                         banner.textContent = data.error || "Unable to register operator account.";
                         submitBtn.disabled = false;
+                        submitBtn.textContent = "Create Operator Account";
                         return;
                     }
 
@@ -109,6 +139,7 @@
                     banner.className = "status-banner error";
                     banner.textContent = "Unable to connect to registration service.";
                     submitBtn.disabled = false;
+                    submitBtn.textContent = "Create Operator Account";
                 }
             });
         })();

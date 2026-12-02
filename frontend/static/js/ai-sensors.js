@@ -1203,15 +1203,24 @@
                 </div>
                 <div class="section-actions">
                     <span class="control-badge" id="visionEngineBadge">YOLO-DATASET MODEL</span>
-                    <button type="button" class="start-button" id="btnStartDual">▶ START DUAL AI</button>
-                    <button type="button" class="stop-button" id="btnStopDual">■ STOP ALL</button>
+                    <button type="button" class="start-button" id="btnStartDual">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                        START DUAL AI
+                    </button>
+                    <button type="button" class="stop-button" id="btnStopDual">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                        STOP ALL
+                    </button>
                 </div>
             </div>
 
             <div class="sensor-grid">
                 <div class="sensor-panel">
                     <div class="sensor-panel-header">
-                        <h3>📷 Camera Vision (Ambulance &amp; Lane)</h3>
+                        <h3>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                            Camera Vision (Ambulance &amp; Lane)
+                        </h3>
                         <div class="sensor-btn-row">
                             <button type="button" class="start-button" id="btnStartCam">Start Camera</button>
                             <button type="button" class="stop-button" id="btnStopCam">Stop</button>
@@ -1239,7 +1248,10 @@
 
                 <div class="sensor-panel">
                     <div class="sensor-panel-header">
-                        <h3>🎙️ Microphone Audio (Siren FFT)</h3>
+                        <h3>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                            Microphone Audio (Siren FFT)
+                        </h3>
                         <div class="sensor-btn-row">
                             <button type="button" class="start-button" id="btnStartMic">Start Microphone</button>
                             <button type="button" class="stop-button" id="btnStopMic">Stop</button>

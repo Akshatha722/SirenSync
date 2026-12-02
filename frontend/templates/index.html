@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SirenSync | Overview</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=8">
+    <link rel="stylesheet" href="/static/css/style.css?v=9">
 </head>
 
 <body data-page="overview">
@@ -15,40 +15,61 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
 
-        <div class="brand">
-            <div class="brand-icon">🚑</div>
+        <a href="/dashboard" class="brand">
+            <div class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2L16 8"/>
+                    <path d="M7 14a5 5 0 0 1 10 0v5H7z"/><path d="M4 19h16"/>
+                </svg>
+            </div>
             <div>
-                <h2>SirenSync</h2>
+                <h2>Siren<span>Sync</span></h2>
                 <span>TRAFFIC INTELLIGENCE</span>
             </div>
-        </div>
+        </a>
 
         <div class="sidebar-menu-scroll">
             <div class="nav-heading">MAIN MENU</div>
 
-            <nav class="sidebar-nav">
-                <a href="/dashboard" class="nav-item active">
-                    <span>▦</span> Overview
+            <nav class="sidebar-nav" aria-label="Command center navigation">
+                <a href="/dashboard" class="nav-item active" id="nav-overview">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Overview
                 </a>
 
-                <a href="/dashboard/live-traffic" class="nav-item">
-                    <span>🚦</span> Live Traffic
+                <a href="/dashboard/live-traffic" class="nav-item" id="nav-live-traffic">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="18" r="2"/><rect x="7" y="2" width="10" height="20" rx="3"/></svg>
+                    Live Traffic
                 </a>
 
-                <a href="/dashboard/emergency-control" class="nav-item">
-                    <span>🚑</span> Emergency Control
+                <a href="/dashboard/emergency-control" class="nav-item" id="nav-emergency-control">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Emergency Control
                 </a>
 
-                <a href="/dashboard/traffic-analytics" class="nav-item">
-                    <span>▥</span> Traffic Analytics
+                <a href="/dashboard/traffic-analytics" class="nav-item" id="nav-analytics">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Traffic Analytics
                 </a>
 
-                <a href="/dashboard/emergency-history" class="nav-item">
-                    <span>◷</span> Emergency History
+                <a href="/dashboard/emergency-history" class="nav-item" id="nav-history">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    Emergency History
                 </a>
 
-                <a href="/dashboard/system-health" class="nav-item">
-                    <span>🩺</span> System Health
+                <a href="/dashboard/system-health" class="nav-item" id="nav-health">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    System Health
+                </a>
+
+                <a href="/dashboard/live-traffic#intersection-management" class="nav-item" id="nav-intersection">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 8.6L15.4 15.4"/><circle cx="18" cy="6" r="3"/><path d="M15.4 8.6L8.6 15.4"/><circle cx="6" cy="18" r="3"/></svg>
+                    Intersection Management
+                </a>
+
+                <a href="/dashboard/profile" class="nav-item" id="nav-profile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Profile
                 </a>
             </nav>
         </div>
@@ -62,7 +83,10 @@
                 </div>
             </div>
 
-            <button type="button" class="logout-button" onclick="logoutOperator()">Sign Out</button>
+            <button type="button" class="logout-button" onclick="logoutOperator()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                Sign Out
+            </button>
             <p>SirenSync © 2026</p>
         </div>
 
@@ -74,12 +98,30 @@
         <!-- TOP BAR -->
         <header class="topbar">
 
-            <div>
+            <div class="topbar-title-block">
                 <h3>Overview</h3>
-                <p>Intelligent Emergency Traffic Management</p>
+                <div class="topbar-breadcrumb">
+                    <span>SirenSync</span>
+                    <span class="sep">/</span>
+                    <span>Command Overview</span>
+                </div>
             </div>
 
             <div class="topbar-right">
+                <div class="notification-menu" id="notificationMenu">
+                    <button type="button" class="notification-trigger" id="notificationBellBtn" aria-haspopup="true" aria-expanded="false" aria-label="System notifications">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span class="notification-count empty" id="notificationCount">0</span>
+                    </button>
+                    <div class="notification-dropdown" id="notificationDropdown" role="region" aria-label="Recent alerts">
+                        <div class="notification-dropdown-header">
+                            <strong>Live Alerts &amp; Events</strong>
+                            <a href="/dashboard/emergency-history">View all</a>
+                        </div>
+                        <div class="notification-list" id="notificationList"></div>
+                    </div>
+                </div>
+
                 <div class="profile-menu" id="profileMenu">
                     <button type="button" class="profile-trigger" id="profileTrigger" aria-haspopup="true" aria-expanded="false">
                         <span class="profile-avatar" id="operatorAvatar">OP</span>
@@ -91,15 +133,25 @@
                             <strong id="dropdownOperatorName">Operator</strong>
                             <small id="dropdownOperatorEmail">Authenticated session</small>
                         </div>
-                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">👤 My Profile</a>
-                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">🪪 Account Information</a>
+                        <a href="/dashboard/profile" class="profile-dropdown-item" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            My Profile
+                        </a>
+                        <a href="/dashboard/profile#account-info" class="profile-dropdown-item" role="menuitem">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+                            Account Information
+                        </a>
                         <div class="profile-dropdown-divider"></div>
-                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">⎋ Logout</button>
+                        <button type="button" class="profile-dropdown-item logout-item" role="menuitem" onclick="logoutOperator()">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            Logout
+                        </button>
                     </div>
                 </div>
+
                 <div class="connection-status">
                     <span class="status-dot"></span>
-                    SYSTEM ONLINE
+                    <span id="system">Online</span>
                 </div>
             </div>
 
@@ -110,16 +162,14 @@
             <section id="overview">
 
                 <div class="welcome">
-                    <div>
-                        <span class="eyebrow">DASHBOARD OVERVIEW</span>
-                        <h1>Traffic Management Overview</h1>
-                        <p>Monitor intersection status, ambulance detection, active signals, and system health in real time.</p>
-                    </div>
+                    <span class="eyebrow">INTELLIGENT TRAFFIC COMMAND CENTER</span>
+                    <h1>Traffic Management Overview</h1>
+                    <p>Monitor live intersection volumes, AI ambulance and siren detections, active signal phases, and subsystem health from one operational console.</p>
                 </div>
 
                 <!-- EMERGENCY ALERT -->
                 <div id="emergencyAlert" style="display:none;">
-                    🚨 AMBULANCE DETECTED! EMERGENCY PRIORITY ACTIVE
+                    AMBULANCE DETECTED! EMERGENCY PRIORITY ACTIVE
                 </div>
 
                 <!-- NORMAL TRAFFIC RESTORED BANNER -->
@@ -139,52 +189,67 @@
                     </div>
                 </div>
 
-                <!-- STATISTICS -->
-                <div class="cards">
+                <!-- 5 KPI CARDS -->
+                <div class="cards cards-five">
 
                     <div class="card">
                         <div class="card-top">
-                            <span>System Status</span>
-                            <div class="card-icon cyan">⌘</div>
+                            <span>Total Vehicles</span>
+                            <div class="card-icon cyan">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="7" rx="2"/><path d="M5 11l2-5h10l2 5"/><circle cx="7.5" cy="18" r="1.5"/><circle cx="16.5" cy="18" r="1.5"/></svg>
+                            </div>
                         </div>
+                        <div class="value blue" id="overviewTotalVehicles">0</div>
+                        <small>Active 4-way approach count</small>
+                    </div>
 
-                        <div class="value green" id="system">Online</div>
-                        <small>Backend connection</small>
+                    <div class="card">
+                        <div class="card-top">
+                            <span>Active Emergencies</span>
+                            <div class="card-icon red-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            </div>
+                        </div>
+                        <div class="value" id="overviewActiveEmergencies">0</div>
+                        <small>State: <span id="emergency">Inactive</span></small>
                     </div>
 
                     <div class="card">
                         <div class="card-top">
                             <span>Ambulance Detection</span>
-                            <div class="card-icon blue">🚑</div>
+                            <div class="card-icon blue">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </div>
                         </div>
-
                         <div class="value blue" id="ambulance">Not Detected</div>
-                        <small>AI detection status</small>
+                        <small>Vision &amp; audio sensor fusion</small>
                     </div>
 
                     <div class="card">
                         <div class="card-top">
-                            <span>Traffic Signal</span>
-                            <div class="card-icon green-icon">🚦</div>
+                            <span>Current Signal Phase</span>
+                            <div class="card-icon green-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            </div>
                         </div>
-
-                        <div class="value green" id="traffic">GREEN</div>
-                        <small>Current signal state</small>
+                        <div class="value green"><span id="lane">North</span> · <span id="time">30</span>s</div>
+                        <small>Signal mode: <span id="traffic">GREEN</span></small>
                     </div>
 
                     <div class="card">
                         <div class="card-top">
-                            <span>Emergency Status</span>
-                            <div class="card-icon purple">⚡</div>
+                            <span>System Health</span>
+                            <div class="card-icon purple">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            </div>
                         </div>
-
-                        <div class="value" id="emergency">Inactive</div>
-                        <small>Emergency priority</small>
+                        <div class="value green" id="overviewSystemHealth">Checking</div>
+                        <small id="overviewHealthSub">Verifying core services</small>
                     </div>
 
                 </div>
 
-                <!-- 7 LIVE SENSOR & VERIFICATION INDICATORS -->
+                <!-- LIVE SENSOR & VERIFICATION STRIP -->
                 <div class="sensor-strip">
                     <div class="sensor-chip">
                         <span>Camera</span>
@@ -241,12 +306,49 @@
                 <div id="emergencyQueueList" class="queue-cards"></div>
             </section>
 
+            <!-- LIVE CHARTS ROW -->
+            <div class="analytics-grid">
+                <section class="chart-card">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">TRAFFIC FLOW OVERVIEW</span>
+                            <h2>Approach Vehicle Volumes</h2>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="chart-legend-item"><i class="legend-swatch" style="background:#2196F3;"></i>Low</span>
+                            <span class="chart-legend-item"><i class="legend-swatch" style="background:#F59E0B;"></i>Medium</span>
+                            <span class="chart-legend-item"><i class="legend-swatch" style="background:#EF4444;"></i>High</span>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="trafficChartCanvas" width="520" height="240"></canvas>
+                        <div class="chart-tooltip" id="chartTooltip"></div>
+                    </div>
+                </section>
+
+                <section class="chart-card">
+                    <div class="section-heading">
+                        <div>
+                            <span class="eyebrow">EMERGENCY ACTIVITY</span>
+                            <h2>Activations &amp; Clearances by Approach</h2>
+                        </div>
+                        <div class="chart-legend">
+                            <span class="chart-legend-item"><i class="legend-swatch" style="background:#EF4444;"></i>Activated</span>
+                            <span class="chart-legend-item"><i class="legend-swatch" style="background:#22C55E;"></i>Cleared</span>
+                        </div>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="emergencyActivityCanvas" width="520" height="240"></canvas>
+                        <div class="chart-tooltip" id="emergencyChartTooltip"></div>
+                    </div>
+                </section>
+            </div>
+
             <!-- LIVE AI SENSOR HUB -->
             <div id="aiSensorHubMount"></div>
 
-            <!-- SYSTEM SUMMARY -->
+            <!-- SYSTEM SUMMARY & RECENT EVENTS -->
             <section class="section">
-
                 <div class="section-heading">
                     <div>
                         <span class="eyebrow">SYSTEM SUMMARY</span>
@@ -260,7 +362,6 @@
                 </div>
 
                 <div class="summary-grid">
-
                     <div class="summary-panel">
                         <h3>Real-Time Operational Summary</h3>
                         <p id="overviewSummaryText">
@@ -269,20 +370,12 @@
 
                         <div class="summary-metrics">
                             <div class="summary-metric-item">
-                                <span>Active Green Lane</span>
-                                <strong id="lane">North</strong>
-                            </div>
-                            <div class="summary-metric-item">
-                                <span>Remaining Green Time</span>
-                                <strong><span id="time">30</span>s</strong>
-                            </div>
-                            <div class="summary-metric-item">
-                                <span>Total Vehicles Monitored</span>
-                                <strong id="overviewTotalVehicles">0</strong>
-                            </div>
-                            <div class="summary-metric-item">
                                 <span>Logged Emergency Events</span>
                                 <strong id="overviewEventCount">0</strong>
+                            </div>
+                            <div class="summary-metric-item">
+                                <span>Priority Control</span>
+                                <strong style="color:var(--green);">Automated + Manual</strong>
                             </div>
                         </div>
                     </div>
@@ -293,30 +386,55 @@
 
                         <div class="quick-links">
                             <a href="/dashboard/live-traffic" class="quick-link">
-                                <span>🚦 Live Traffic Monitoring</span>
+                                <span>Live Traffic Monitoring</span>
                                 <span>→</span>
                             </a>
                             <a href="/dashboard/emergency-control" class="quick-link">
-                                <span>🚑 Emergency Control Center</span>
+                                <span>Emergency Control Center</span>
                                 <span>→</span>
                             </a>
                             <a href="/dashboard/traffic-analytics" class="quick-link">
-                                <span>▥ Traffic Analytics & Charts</span>
+                                <span>Traffic Analytics &amp; Charts</span>
                                 <span>→</span>
                             </a>
                             <a href="/dashboard/emergency-history" class="quick-link">
-                                <span>◷ Emergency Event History</span>
+                                <span>Emergency Event History</span>
                                 <span>→</span>
                             </a>
                         </div>
                     </div>
-
                 </div>
+            </section>
 
+            <!-- RECENT EMERGENCY EVENTS -->
+            <section class="history-section">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">RECENT ACTIVITY</span>
+                        <h2>Latest Emergency Events</h2>
+                    </div>
+                    <a href="/dashboard/emergency-history" class="secondary-button" style="text-decoration:none;">Full Audit Log →</a>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Event ID</th>
+                                <th>Timestamp</th>
+                                <th>Direction</th>
+                                <th>Detection Source</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overviewRecentEventsTable">
+                            <tr><td colspan="5">Loading recent events...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
 
             <footer>
-                <h3>🚑 SirenSync</h3>
+                <h3>SirenSync</h3>
                 <p>Intelligent Emergency Traffic Management System</p>
                 <span>© 2026 SirenSync | AI-Powered Traffic Intelligence</span>
             </footer>
@@ -329,8 +447,8 @@
 
 <script src="/vendor/tf.min.js"></script>
 <script src="/vendor/coco-ssd.min.js"></script>
-<script src="/static/js/ai-sensors.js?v=3"></script>
-<script src="/static/js/dashboard.js?v=8"></script>
+<script src="/static/js/ai-sensors.js?v=4"></script>
+<script src="/static/js/dashboard.js?v=9"></script>
 
 </body>
 </html>

@@ -3,374 +3,657 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>SirenSync | Intelligent Emergency Traffic Management</title>
-
-    <link rel="stylesheet" href="/static/css/home.css">
+    <title>SirenSync | Intelligent Traffic Management System</title>
+    <meta name="description" content="SirenSync combines AI-powered ambulance detection and intelligent siren recognition to prioritize emergency vehicles and improve urban traffic flow.">
+    <link rel="stylesheet" href="/static/css/home.css?v=2">
 </head>
-
 <body>
 
-<!-- NAVIGATION -->
 <header class="navbar">
+    <div class="navbar-inner">
+        <a href="#home" class="brand-link" aria-label="SirenSync Home">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2L16 8"/>
+                    <path d="M7 14a5 5 0 0 1 10 0v5H7z"/><path d="M4 19h16"/>
+                </svg>
+            </span>
+            <span class="brand-wordmark">Siren<span>Sync</span></span>
+        </a>
 
-    <a href="/" class="logo">
-        <span class="logo-icon">S</span>
-        SirenSync<span class="logo-dot">.</span>
-    </a>
+        <nav class="nav-links" aria-label="Primary navigation">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#technology">Technology</a>
+            <a href="#contact">Contact</a>
+        </nav>
 
-    <nav>
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#features">Solutions</a>
-        <a href="#technology">Technology</a>
-    </nav>
+        <div class="nav-actions">
+            <a href="/login" class="nav-login">Login</a>
+            <a href="/register" class="nav-register">Register</a>
+        </div>
 
-    <a href="/dashboard" class="nav-button">
-        Live Dashboard ↗
-    </a>
+        <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Toggle navigation menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+    </div>
 
+    <div class="mobile-drawer" id="mobileDrawer">
+        <div class="mobile-drawer-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#technology">Technology</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <div class="mobile-drawer-actions">
+            <a href="/login" class="btn-secondary">Login</a>
+            <a href="/register" class="nav-register" style="text-align:center;">Register</a>
+        </div>
+    </div>
 </header>
 
+<main>
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="home">
+        <div class="container hero-grid">
+            <div class="hero-copy">
+                <p class="hero-kicker">AI-Powered Urban Intersection Control</p>
+                <h1 class="hero-title">
+                    Intelligent Traffic Management.
+                    <span class="accent-line">Faster Emergency Response.</span>
+                </h1>
+                <p class="hero-desc">
+                    SirenSync combines AI-powered ambulance detection and intelligent siren recognition to prioritize emergency vehicles and improve traffic flow.
+                </p>
 
-<!-- HERO -->
-<section class="hero" id="home">
+                <div class="hero-cta-row">
+                    <a href="/dashboard" class="btn-primary">
+                        Get Started
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </a>
+                    <a href="#features" class="btn-secondary">Explore Features</a>
+                </div>
 
-    <div class="hero-content">
+                <div class="hero-highlights">
+                    <span>Dual Vision &amp; Audio AI</span>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>Four-Way Priority Queue</span>
+                    <span class="sep" aria-hidden="true">·</span>
+                    <span>Adaptive Traffic Restoration</span>
+                </div>
+            </div>
 
-        <div class="announcement">
-            <span class="pulse"></span>
-            AI-POWERED EMERGENCY RESPONSE SYSTEM
+            <!-- INTERACTIVE SMART-CITY INTERSECTION VISUALIZATION -->
+            <div class="hero-visual-card" aria-label="Interactive emergency intersection priority preview">
+                <div class="visual-card-header">
+                    <div class="visual-card-title">
+                        <strong>Smart Intersection Priority View</strong>
+                        <span id="heroSimSubtitle">Emergency priority active for Northbound approach</span>
+                    </div>
+                    <div class="lane-preview-tabs" role="tablist" aria-label="Preview approach direction">
+                        <button type="button" class="lane-tab-btn active" data-sim-lane="North">North</button>
+                        <button type="button" class="lane-tab-btn" data-sim-lane="East">East</button>
+                        <button type="button" class="lane-tab-btn" data-sim-lane="South">South</button>
+                        <button type="button" class="lane-tab-btn" data-sim-lane="West">West</button>
+                    </div>
+                </div>
+
+                <div class="intersection-canvas-box">
+                    <div class="sim-corridor corridor-vertical active" id="heroCorridorV"></div>
+                    <div class="sim-corridor corridor-horizontal" id="heroCorridorH"></div>
+                    <div class="sim-road-v"></div>
+                    <div class="sim-road-h"></div>
+                    <div class="sim-junction-box"></div>
+
+                    <div class="sim-signal-head north" id="heroSigNorth" data-signal="GREEN">
+                        <span class="sim-dir-tag">N</span>
+                        <i class="sim-lamp lamp-red"></i>
+                        <i class="sim-lamp lamp-amber"></i>
+                        <i class="sim-lamp lamp-green"></i>
+                    </div>
+                    <div class="sim-signal-head south" id="heroSigSouth" data-signal="RED">
+                        <span class="sim-dir-tag">S</span>
+                        <i class="sim-lamp lamp-red"></i>
+                        <i class="sim-lamp lamp-amber"></i>
+                        <i class="sim-lamp lamp-green"></i>
+                    </div>
+                    <div class="sim-signal-head east" id="heroSigEast" data-signal="RED">
+                        <span class="sim-dir-tag">E</span>
+                        <i class="sim-lamp lamp-red"></i>
+                        <i class="sim-lamp lamp-amber"></i>
+                        <i class="sim-lamp lamp-green"></i>
+                    </div>
+                    <div class="sim-signal-head west" id="heroSigWest" data-signal="RED">
+                        <span class="sim-dir-tag">W</span>
+                        <i class="sim-lamp lamp-red"></i>
+                        <i class="sim-lamp lamp-amber"></i>
+                        <i class="sim-lamp lamp-green"></i>
+                    </div>
+
+                    <div class="sim-ambulance-unit from-north" id="heroAmbulanceUnit">
+                        <span class="siren-wave-ring" aria-hidden="true"></span>
+                        <span id="heroAmbLabel">AMB · NORTH PRIORITY</span>
+                    </div>
+                </div>
+
+                <div class="hero-visual-telemetry">
+                    <div class="telemetry-cell">
+                        <span>Priority Lane</span>
+                        <strong class="ok" id="heroTelemetryLane">NORTH · GREEN</strong>
+                    </div>
+                    <div class="telemetry-cell">
+                        <span>Detection Mode</span>
+                        <strong class="cyan">Vision + Siren</strong>
+                    </div>
+                    <div class="telemetry-cell">
+                        <span>Conflicting Lanes</span>
+                        <strong class="warn" id="heroTelemetryConflict">ALL HELD RED</strong>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <h1>
-            Every Second<br>
-            <span>Can Save a Life.</span>
-        </h1>
+    <!-- ABOUT SECTION -->
+    <section class="page-section" id="about">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-kicker">About SirenSync</p>
+                <h2 class="section-title">Solving Critical Intersection Delays for Emergency Vehicles</h2>
+            </div>
 
-        <p>
-            Intelligent traffic management that detects emergency
-            vehicles, analyzes road conditions and prioritizes
-            ambulance movement through smarter traffic signals.
-        </p>
+            <div class="about-grid">
+                <div class="about-prose">
+                    <p>
+                        Every second lost in intersection gridlock directly impacts emergency medical outcomes. Fixed-timer traffic controllers cannot distinguish an approaching ambulance from ordinary commuter traffic, forcing emergency vehicles into congested queues or hazardous red-light crossings.
+                    </p>
+                    <p>
+                        SirenSync bridges existing roadway sensors with dual-stream AI intelligence. By pairing real-time computer vision ambulance detection with acoustic FFT siren analysis, intersections clear the active emergency lane immediately while holding opposing traffic movements safely at RED.
+                    </p>
+                    <p>
+                        Once the emergency vehicle clears the junction—verified by an independent 5-second clearance window—SirenSync smoothly transitions back to adaptive signal cycling weighted by live lane vehicle density.
+                    </p>
+                </div>
 
-        <div class="hero-buttons">
+                <div class="about-pillars">
+                    <div class="about-pillar">
+                        <div class="pillar-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>Visual &amp; Acoustic Verification</h3>
+                            <p>Triggers emergency override whenever either camera detection or siren FFT confirms an approaching ambulance.</p>
+                        </div>
+                    </div>
 
-            <a href="/dashboard" class="primary-button">
-                Explore Live Dashboard →
-            </a>
+                    <div class="about-pillar">
+                        <div class="pillar-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>Conflict-Free Intersection Control</h3>
+                            <p>Hardware-inspired software interlocks ensure two conflicting traffic approaches never receive GREEN simultaneously.</p>
+                        </div>
+                    </div>
 
-            <a href="#about" class="secondary-button">
-                Discover SirenSync
-            </a>
-
+                    <div class="about-pillar">
+                        <div class="pillar-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3>Adaptive Post-Emergency Flow</h3>
+                            <p>Balances green-phase durations across North, South, East, and West lanes based on observed vehicle density.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="hero-trust">
-            <span>✦</span> Intelligent Detection
-            <span>✦</span> Real-Time Monitoring
-            <span>✦</span> Smart Signal Priority
+    <!-- FEATURES SECTION (8 CARDS) -->
+    <section class="page-section" id="features">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-kicker">Core Capabilities</p>
+                <h2 class="section-title">Eight Integrated Modules Built for Urban Traffic Command</h2>
+                <p class="section-lead">From frame-by-frame ambulance classification to multi-vehicle queue dispatch and hardware health monitoring.</p>
+            </div>
+
+            <div class="features-grid">
+                <article class="feature-card">
+                    <div class="feature-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+                        </svg>
+                    </div>
+                    <h3>YOLO-Based Ambulance Detection</h3>
+                    <p>Identifies approaching ambulances across camera feeds with bounding boxes, confidence scoring, and directional lane localization.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/>
+                        </svg>
+                    </div>
+                    <h3>AI-Based Siren Detection</h3>
+                    <p>Real-time FFT frequency analysis isolates Wail, Yelp, and Hi-Lo siren sweeps while rejecting background road noise.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                    </div>
+                    <h3>Emergency Signal Priority</h3>
+                    <p>Switches the detected ambulance corridor immediately to GREEN while setting opposing intersection phases to RED.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <h3>Adaptive Traffic Management</h3>
+                    <p>Dynamically allocates 15s, 30s, or 45s green phases according to real-time low, medium, or high lane vehicle density.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+                        </svg>
+                    </div>
+                    <h3>Real-Time Traffic Monitoring</h3>
+                    <p>Tracks four-way vehicle counts, active green phase countdowns, and intersection telemetry with live operator updates.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+                        </svg>
+                    </div>
+                    <h3>Emergency Event History</h3>
+                    <p>Maintains searchable audit logs of every activation, clearance, trigger source, and duration with one-click CSV export.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                        </svg>
+                    </div>
+                    <h3>System Health Monitoring</h3>
+                    <p>Continuously inspects camera, microphone, YOLO classifier, siren engine, backend API, and database health every 5 seconds.</p>
+                </article>
+
+                <article class="feature-card">
+                    <div class="feature-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+                        </svg>
+                    </div>
+                    <h3>Multiple Emergency Handling</h3>
+                    <p>Ranks simultaneous emergencies by earliest ETA and deterministic tie-breakers, handing off priority via safe ALL-RED intervals.</p>
+                </article>
+            </div>
         </div>
+    </section>
 
-    </div>
+    <!-- HOW IT WORKS SECTION -->
+    <section class="page-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-kicker">How It Works</p>
+                <h2 class="section-title">Four-Stage Automated Signal Lifecycle</h2>
+                <p class="section-lead">Coordinated detection, verification, priority handoff, and safe clearance from entry to exit.</p>
+            </div>
 
+            <div class="workflow-timeline">
+                <div class="workflow-step">
+                    <div class="step-badge">01</div>
+                    <h3>Camera and Audio Monitoring</h3>
+                    <p>Live camera frames and microphone frequency spectra are continuously sampled at the intersection command hub.</p>
+                </div>
 
-    <!-- PRODUCT PREVIEW -->
-    <div class="hero-preview">
+                <div class="workflow-step">
+                    <div class="step-badge">02</div>
+                    <h3>Emergency Detection</h3>
+                    <p>The YOLO-dataset vision model and FFT siren engine evaluate approaching vehicles, confidence scores, and direction.</p>
+                </div>
 
-        <div class="preview-top">
+                <div class="workflow-step">
+                    <div class="step-badge">03</div>
+                    <h3>Emergency Priority Activation</h3>
+                    <p>The highest-priority ambulance lane turns GREEN while conflicting approaches lock RED and waiting vehicles enter the queue.</p>
+                </div>
 
+                <div class="workflow-step">
+                    <div class="step-badge">04</div>
+                    <h3>Safe Signal Restoration</h3>
+                    <p>After a 5-second unconfirmed clearance window and safe all-red transition, remaining emergencies or normal adaptive cycles resume.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECHNOLOGY SECTION -->
+    <section class="page-section" id="technology">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-kicker">Architecture &amp; Stack</p>
+                <h2 class="section-title">Engineering Behind the Command Center</h2>
+                <p class="section-lead">Built with production web, vision, audio DSP, and embedded database modules actively running in SirenSync.</p>
+            </div>
+
+            <div class="tech-cards">
+                <div class="tech-card">
+                    <div class="tech-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Node.js &amp; Express (TypeScript)</h3>
+                        <p>Type-safe HTTP API server managing traffic timing loops, priority queuing, event persistence, and authenticated routes.</p>
+                    </div>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>TensorFlow.js &amp; COCO-SSD</h3>
+                        <p>Real-time client-side vehicle region proposals enabling instant bounding-box detection directly inside the browser.</p>
+                    </div>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>YOLO-Dataset Ambulance Classifier &amp; Sharp</h3>
+                        <p>Neural classifier trained on SirenSync's ambulance dataset paired with Sharp server-side image validation.</p>
+                    </div>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Web Audio API &amp; FFT Siren DSP</h3>
+                        <p>4096-point spectral analyzer detecting modulated siren bands (520–1900 Hz) with stereo left/right lane hints.</p>
+                    </div>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>SQLite &amp; Scrypt Session Security</h3>
+                        <p>Persistent local operator database with scrypt password hashing, salted credentials, and HTTP-only session cookies.</p>
+                    </div>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>HTML5 Canvas &amp; Responsive Command UI</h3>
+                        <p>Hardware-accelerated signal overlays, real-time spectral graphs, and multi-lane density analytics.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-panel">
+                <div>
+                    <h2>Make Every Second Count.</h2>
+                    <p>Experience intelligent emergency traffic management with SirenSync.</p>
+                </div>
+                <a href="/dashboard" class="btn-primary">
+                    Access Dashboard
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section class="page-section" id="contact">
+        <div class="container contact-grid">
             <div>
-                <span class="preview-label">SIRENSYNC MONITOR</span>
-                <h3>Traffic Overview</h3>
+                <p class="section-kicker">Operator Access &amp; Inquiries</p>
+                <h2 class="section-title">Connect With Traffic Operations</h2>
+                <p class="section-lead">Reach out regarding intersection deployment, municipal pilot integration, or operator onboarding.</p>
+
+                <div class="contact-info-list">
+                    <div class="contact-info-row">
+                        <div class="tech-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Authorized Command Access</strong>
+                            <span>Sign in with your badge credentials or register a new Traffic Operator account.</span>
+                        </div>
+                    </div>
+
+                    <div class="contact-info-row">
+                        <div class="tech-icon" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <strong>Operations Desk</strong>
+                            <span>operations@sirensync.org · 24/7 Emergency Signal Support</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <span class="online-badge">
-                <span class="pulse"></span> ONLINE
-            </span>
-
+            <div class="contact-form-card">
+                <form id="contactForm" class="contact-form" novalidate>
+                    <div class="form-field">
+                        <label for="contactName">Full Name</label>
+                        <input id="contactName" type="text" placeholder="Jane Doe" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="contactEmail">Email Address</label>
+                        <input id="contactEmail" type="email" placeholder="operator@municipality.gov" required>
+                    </div>
+                    <div class="form-field full">
+                        <label for="contactOrg">Department / Municipality</label>
+                        <input id="contactOrg" type="text" placeholder="City Traffic Management Center">
+                    </div>
+                    <div class="form-field full">
+                        <label for="contactMsg">Message</label>
+                        <textarea id="contactMsg" rows="4" placeholder="Tell us about your intersection deployment or inquiry..." required></textarea>
+                    </div>
+                    <div id="contactFeedback" class="contact-feedback"></div>
+                    <div class="form-field full">
+                        <button type="submit" class="btn-primary">Send Inquiry</button>
+                    </div>
+                </form>
+            </div>
         </div>
+    </section>
+</main>
 
-        <div class="preview-stats">
-
-            <div class="preview-stat">
-                <span>System Status</span>
-                <strong class="success">Operational</strong>
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <a href="#home" class="brand-link">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v4"/><path d="M5.2 5.2l2.8 2.8"/><path d="M18.8 5.2L16 8"/>
+                            <path d="M7 14a5 5 0 0 1 10 0v5H7z"/><path d="M4 19h16"/>
+                        </svg>
+                    </span>
+                    <span class="brand-wordmark">Siren<span>Sync</span></span>
+                </a>
+                <p class="footer-about">
+                    AI-powered ambulance detection, acoustic siren recognition, and adaptive four-way traffic signal prioritization for faster emergency response.
+                </p>
             </div>
 
-            <div class="preview-stat">
-                <span>AI Detection</span>
-                <strong>Active</strong>
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <div class="footer-links">
+                    <a href="#home">Home</a>
+                    <a href="#about">About</a>
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#technology">Technology</a>
+                    <a href="#contact">Contact</a>
+                </div>
             </div>
 
-        </div>
-
-        <div class="intersection">
-
-            <div class="road road-horizontal"></div>
-            <div class="road road-vertical"></div>
-
-            <div class="intersection-center">
-                <span>🚑</span>
+            <div class="footer-col">
+                <h4>Platform &amp; Stack</h4>
+                <div class="footer-links">
+                    <a href="/login">Operator Login</a>
+                    <a href="/register">Operator Registration</a>
+                    <a href="/dashboard">Command Dashboard</a>
+                    <span>Node.js · Express · TypeScript</span>
+                    <span>TensorFlow.js · Web Audio FFT</span>
+                    <span>SQLite Persistent Auth</span>
+                </div>
             </div>
-
-            <div class="road-label north">NORTH</div>
-            <div class="road-label south">SOUTH</div>
-            <div class="road-label east">EAST</div>
-            <div class="road-label west">WEST</div>
-
-            <div class="mini-signal signal-north">
-                <i class="mini-red"></i>
-                <i class="mini-yellow"></i>
-                <i class="mini-green"></i>
-            </div>
-
-            <div class="mini-signal signal-south">
-                <i class="mini-red"></i>
-                <i class="mini-yellow"></i>
-                <i class="mini-green"></i>
-            </div>
-
         </div>
 
-        <div class="preview-footer">
-            <span>AI TRAFFIC MONITORING</span>
-            <span class="success">● SYSTEM READY</span>
+        <div class="footer-bottom">
+            <span>© 2026 SirenSync. Intelligent Traffic Management System.</span>
+            <span>Real-Time Vision, Acoustic DSP &amp; Adaptive Intersection Control</span>
         </div>
-
     </div>
-
-</section>
-
-
-<!-- STATS -->
-<section class="stats">
-
-    <div class="stat-item">
-        <h2>AI</h2>
-        <p>Vehicle Detection</p>
-    </div>
-
-    <div class="stat-item">
-        <h2>4</h2>
-        <p>Traffic Lanes</p>
-    </div>
-
-    <div class="stat-item">
-        <h2>24/7</h2>
-        <p>Monitoring Concept</p>
-    </div>
-
-    <div class="stat-item">
-        <h2>Real-Time</h2>
-        <p>Emergency Alerts</p>
-    </div>
-
-</section>
-
-
-<!-- ABOUT -->
-<section class="about section" id="about">
-
-    <div class="section-tag">ABOUT OUR PLATFORM</div>
-
-    <h2>
-        Making Roads Smarter.<br>
-        <span>Supporting Faster Emergencies.</span>
-    </h2>
-
-    <p>
-        SirenSync is an AI-powered intelligent emergency traffic
-        management system designed to help reduce ambulance delays
-        at traffic intersections.
-
-        By combining computer vision, vehicle detection and
-        adaptive traffic signal management, SirenSync provides
-        an intelligent approach to emergency traffic prioritization.
-    </p>
-
-</section>
-
-
-<!-- FEATURES -->
-<section class="features section" id="features">
-
-    <div class="section-tag">WHAT WE DO</div>
-
-    <h2>Intelligence Behind Every Signal.</h2>
-
-    <p class="section-subtitle">
-        A connected approach to intelligent emergency traffic management.
-    </p>
-
-    <div class="feature-grid">
-
-        <article class="feature-card">
-            <div class="feature-icon">🤖</div>
-            <h3>AI Ambulance Detection</h3>
-            <p>
-                Computer vision and trained AI models identify
-                ambulances from camera footage.
-            </p>
-            <span class="feature-number">01</span>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-icon">🚦</div>
-            <h3>Emergency Signal Priority</h3>
-            <p>
-                Prioritizes the detected emergency vehicle's
-                lane through traffic signal simulation.
-            </p>
-            <span class="feature-number">02</span>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-icon">📊</div>
-            <h3>Traffic Density Analysis</h3>
-            <p>
-                Monitors vehicle counts and estimates traffic
-                density across multiple lanes.
-            </p>
-            <span class="feature-number">03</span>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-icon">⏱️</div>
-            <h3>Adaptive Signal Timing</h3>
-            <p>
-                Adjusts normal traffic signal durations
-                according to estimated traffic density.
-            </p>
-            <span class="feature-number">04</span>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-icon">🔔</div>
-            <h3>Emergency Alerts</h3>
-            <p>
-                Displays emergency notifications and
-                priority lane information.
-            </p>
-            <span class="feature-number">05</span>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-icon">📋</div>
-            <h3>Reports & History</h3>
-            <p>
-                Maintains emergency event records and
-                downloadable reports.
-            </p>
-            <span class="feature-number">06</span>
-        </article>
-
-    </div>
-
-</section>
-
-
-<!-- WORKFLOW -->
-<section class="workflow section">
-
-    <div class="section-tag">HOW IT WORKS</div>
-
-    <h2>From Detection to Priority.</h2>
-
-    <div class="workflow-grid">
-
-        <div class="workflow-card">
-            <span>01</span>
-            <h3>Detect</h3>
-            <p>AI analyzes camera footage to identify an ambulance.</p>
-        </div>
-
-        <div class="workflow-card">
-            <span>02</span>
-            <h3>Identify</h3>
-            <p>The system estimates the ambulance's approach lane.</p>
-        </div>
-
-        <div class="workflow-card">
-            <span>03</span>
-            <h3>Prioritize</h3>
-            <p>The traffic simulation provides emergency lane priority.</p>
-        </div>
-
-        <div class="workflow-card">
-            <span>04</span>
-            <h3>Restore</h3>
-            <p>Normal traffic signal operation resumes afterward.</p>
-        </div>
-
-    </div>
-
-</section>
-
-
-<!-- TECHNOLOGY -->
-<section class="technology section" id="technology">
-
-    <div class="section-tag">OUR TECHNOLOGY</div>
-
-    <h2>Powered by Modern Technology.</h2>
-
-    <p class="section-subtitle">
-        Technologies used to develop the SirenSync platform.
-    </p>
-
-    <div class="tech-grid">
-        <span>Python</span>
-        <span>YOLO</span>
-        <span>OpenCV</span>
-        <span>FastAPI</span>
-        <span>JavaScript</span>
-        <span>HTML5</span>
-        <span>CSS3</span>
-    </div>
-
-</section>
-
-
-<!-- CTA -->
-<section class="cta">
-
-    <div class="section-tag">EXPLORE THE PLATFORM</div>
-
-    <h2>
-        See Intelligent Traffic<br>
-        Management in Action.
-    </h2>
-
-    <p>
-        Explore the SirenSync live monitoring dashboard
-        and its emergency traffic management features.
-    </p>
-
-    <a href="/dashboard" class="primary-button">
-        Open Live Dashboard →
-    </a>
-
-</section>
-
-
-<!-- FOOTER -->
-<footer>
-
-    <a href="/" class="logo">
-        <span class="logo-icon">S</span>
-        SirenSync<span class="logo-dot">.</span>
-    </a>
-
-    <p>
-        AI-Powered Intelligent Emergency Traffic Management System
-    </p>
-
-    <div class="footer-line"></div>
-
-    <small>© 2026 SirenSync. All Rights Reserved.</small>
-
 </footer>
 
+<script>
+(function () {
+    const mobileBtn = document.getElementById("mobileMenuBtn");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    if (mobileBtn && mobileDrawer) {
+        mobileBtn.addEventListener("click", () => {
+            const isOpen = mobileDrawer.classList.toggle("open");
+            mobileBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+        mobileDrawer.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+                mobileDrawer.classList.remove("open");
+                mobileBtn.setAttribute("aria-expanded", "false");
+            });
+        });
+    }
+
+    const tabs = document.querySelectorAll("[data-sim-lane]");
+    const corridorV = document.getElementById("heroCorridorV");
+    const corridorH = document.getElementById("heroCorridorH");
+    const ambUnit = document.getElementById("heroAmbulanceUnit");
+    const ambLabel = document.getElementById("heroAmbLabel");
+    const simSub = document.getElementById("heroSimSubtitle");
+    const telLane = document.getElementById("heroTelemetryLane");
+    const sigMap = {
+        North: document.getElementById("heroSigNorth"),
+        South: document.getElementById("heroSigSouth"),
+        East: document.getElementById("heroSigEast"),
+        West: document.getElementById("heroSigWest"),
+    };
+
+    function setHeroLane(lane) {
+        tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.simLane === lane));
+        Object.entries(sigMap).forEach(([name, el]) => {
+            if (el) el.setAttribute("data-signal", name === lane ? "GREEN" : "RED");
+        });
+        if (corridorV && corridorH) {
+            const isVertical = lane === "North" || lane === "South";
+            corridorV.classList.toggle("active", isVertical);
+            corridorH.classList.toggle("active", !isVertical);
+        }
+        if (ambUnit) {
+            ambUnit.className = "sim-ambulance-unit from-" + lane.toLowerCase();
+        }
+        if (ambLabel) ambLabel.textContent = "AMB · " + lane.toUpperCase() + " PRIORITY";
+        if (simSub) simSub.textContent = "Emergency priority active for " + lane + "bound approach";
+        if (telLane) telLane.textContent = lane.toUpperCase() + " · GREEN";
+    }
+
+    tabs.forEach((btn) => {
+        btn.addEventListener("click", () => setHeroLane(btn.dataset.simLane || "North"));
+    });
+
+    const contactForm = document.getElementById("contactForm");
+    const contactFeedback = document.getElementById("contactFeedback");
+    if (contactForm && contactFeedback) {
+        contactForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("contactName")?.value.trim() || "";
+            const email = document.getElementById("contactEmail")?.value.trim() || "";
+            const msg = document.getElementById("contactMsg")?.value.trim() || "";
+
+            if (name.length < 2) {
+                contactFeedback.className = "contact-feedback error";
+                contactFeedback.textContent = "Please enter your full name.";
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                contactFeedback.className = "contact-feedback error";
+                contactFeedback.textContent = "Please provide a valid email address.";
+                return;
+            }
+            if (msg.length < 10) {
+                contactFeedback.className = "contact-feedback error";
+                contactFeedback.textContent = "Please enter a brief message (at least 10 characters).";
+                return;
+            }
+
+            contactFeedback.className = "contact-feedback success";
+            contactFeedback.textContent = "Inquiry recorded for " + name + ". For immediate dashboard access, sign in or register an operator account above.";
+            contactForm.reset();
+        });
+    }
+})();
+</script>
 </body>
 </html>
